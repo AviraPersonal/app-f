@@ -1,13 +1,18 @@
 package id.prosolutionbatam.iplayktvremote;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Base64;
+import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import androidx.appcompat.app.AppCompatActivity;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
@@ -21,6 +26,7 @@ import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.Arrays;
 import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
@@ -30,23 +36,46 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        FrameLayout root = new FrameLayout(this);
+        root.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        root.setBackgroundColor(Color.parseColor("#0f0d1a"));
+        root.setFitsSystemWindows(true);
+
         webView = new WebView(this);
-        setContentView(webView);
+        webView.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        webView.setBackgroundColor(Color.parseColor("#0f0d1a"));
+        root.addView(webView);
+        setContentView(root);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setAllowFileAccessFromFileURLs(true);
         settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
         wsBridge = new NativeWsBridge(webView);
         webView.addJavascriptInterface(new NativeHttpBridge(), "NativeHttp");
         webView.addJavascriptInterface(wsBridge, "NativeWs");
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request != null && request.isForMainFrame()) {
+                    showDiagnosticError("Gagal memuat halaman: " + error.getDescription());
+                }
+            }
+        });
+
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(PermissionRequest request) {
@@ -54,7 +83,47 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.onResume();
+        webView.resumeTimers();
+
+        if (assetExists("index.html")) {
+            webView.loadUrl("file:///android_asset/index.html");
+        } else if (assetExists("www/index.html")) {
+            webView.loadUrl("file:///android_asset/www/index.html");
+        } else {
+            String files = "kosong";
+            try {
+                String[] list = getAssets().list("");
+                if (list != null) files = Arrays.toString(list);
+            } catch (Exception ignored) {}
+            showDiagnosticError("File index.html tidak ditemukan di app/src/main/assets/.\nIsi folder assets saat ini: " + files);
+        }
+    }
+
+    private boolean assetExists(String path) {
+        try (InputStream is = getAssets().open(path)) {
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void showDiagnosticError(String msg) {
+        String html = "<html><body style='background:#0f0d1a;color:#fff;font-family:sans-serif;padding:24px;'>" +
+                "<h2 style='color:#f87171;'>Diagnostik Tampilan APK</h2>" +
+                "<p style='line-height:1.5;font-size:14px;'>" + msg.replace("\n", "<br>") + "</p>" +
+                "<p style='color:#a6a1c0;font-size:12px;'>Pastikan file HTML tersimpan di <b>app/src/main/assets/index.html</b> pada repository GitHub.</p>" +
+                "</body></html>";
+        webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.onResume();
+            webView.resumeTimers();
+        }
     }
 
     @Override
