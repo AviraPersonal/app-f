@@ -16,38 +16,33 @@
     --err: #ef4444;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); padding: 14px 14px 155px; min-height: 100vh; }
+  body { background: var(--bg); color: var(--text); padding: 14px 14px 158px; min-height: 100vh; }
 
-  /* Header */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
-  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; letter-spacing: 0.3px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; }
   .brand-icon { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #a855f7, #ec4899); display: grid; place-items: center; font-size: 14px; }
   .mode-switch { background: #1e1b30; border-radius: 999px; padding: 3px; display: flex; border: 1px solid rgba(255,255,255,0.08); }
   .mode-btn { border: none; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .mode-btn.active { background: #f8f6e8; color: #161326; }
-  .ip-pill { background: #1e1b30; border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+  .ip-pill { background: #1e1b30; border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--err); flex-shrink: 0; }
   .dot.online { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-  .dot.offline { background: var(--err); }
 
-  /* Toast */
   .toast { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); background: rgba(24, 21, 40, 0.96); border: 1px solid rgba(255,255,255,0.16); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 600; z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.2s; text-align: center; max-width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.45); }
   .toast.show { opacity: 1; }
 
-  /* Hero Card */
-  .hero { background: linear-gradient(135deg, #dff3e4, #e4eefc); color: #141726; border-radius: 22px; padding: 18px; margin-bottom: 12px; position: relative; overflow: hidden; cursor: pointer; }
+  .hero { background: linear-gradient(135deg, #dff3e4, #e4eefc); color: #141726; border-radius: 22px; padding: 18px; margin-bottom: 12px; cursor: pointer; }
   .hero-sub { font-size: 11px; font-weight: 700; opacity: 0.65; letter-spacing: 0.6px; text-transform: uppercase; }
-  .hero-title { font-size: 25px; font-weight: 900; margin: 4px 0; }
-  .hero-date { font-size: 12px; font-weight: 700; opacity: 0.75; margin-bottom: 14px; }
+  .hero-title { font-size: 24px; font-weight: 900; margin: 4px 0; }
+  .hero-date { font-size: 12px; font-weight: 700; opacity: 0.75; margin-bottom: 12px; }
   .hero-foot { font-size: 13px; font-weight: 600; opacity: 0.85; display: flex; justify-content: space-between; align-items: center; }
 
-  /* Bento Grid */
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-  .tile { border-radius: 22px; padding: 16px; min-height: 118px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; position: relative; overflow: hidden; transition: transform 0.12s; }
+  .tile { border-radius: 22px; padding: 16px; min-height: 114px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: transform 0.12s; }
   .tile:active { transform: scale(0.97); }
   .tile h3 { font-size: 18px; font-weight: 800; margin-bottom: 3px; }
   .tile p { font-size: 12px; opacity: 0.9; font-weight: 500; }
-  .tile-icon { align-self: flex-end; font-size: 26px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25)); }
+  .tile-icon { align-self: flex-end; font-size: 25px; }
 
   .t-songs { background: linear-gradient(135deg, #c084fc, #818cf8); }
   .t-artists { background: linear-gradient(135deg, #fb7185, #f43f5e); }
@@ -60,7 +55,6 @@
   .connect-bar h4 { font-size: 15px; font-weight: 800; margin-bottom: 2px; }
   .connect-bar span { font-size: 11px; color: var(--muted); }
 
-  /* Bottom Player Dock */
   .dock { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(18, 15, 31, 0.97); backdrop-filter: blur(14px); border-top: 1px solid rgba(255,255,255,0.1); padding: 10px 14px 12px; z-index: 90; }
   .now-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
   .now-info { overflow: hidden; }
@@ -73,8 +67,7 @@
   .vol-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); font-weight: 700; }
   .vol-row input[type=range] { flex: 1; accent-color: #f59e0b; height: 5px; }
 
-  /* Modal Sheet */
-  .modal { position: fixed; inset: 0; background: rgba(8, 7, 15, 0.88); z-index: 200; display: none; flex-direction: column; padding: 16px; }
+  .modal { position: fixed; inset: 0; background: rgba(8, 7, 15, 0.92); z-index: 200; display: none; flex-direction: column; padding: 16px; }
   .modal.open { display: flex; }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .modal-head h2 { font-size: 18px; font-weight: 800; }
@@ -88,12 +81,9 @@
   .song-meta { overflow: hidden; }
   .song-meta h4 { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .song-meta p { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .song-actions { display: flex; gap: 6px; flex-shrink: 0; }
-  .pill-act { border: none; border-radius: 10px; padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
-  .act-add { background: #3b82f6; color: #fff; }
-  .act-top { background: #f59e0b; color: #161326; }
+  .pill-act { border: none; border-radius: 10px; padding: 8px 12px; font-size: 11px; font-weight: 800; cursor: pointer; background: #3b82f6; color: #fff; flex-shrink: 0; }
   .badge { display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; background: rgba(124,92,255,0.25); color: #c4b5fd; margin-right: 4px; }
-  .log-box { background: #090811; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px; font-family: monospace; font-size: 11px; color: #86efac; max-height: 150px; overflow-y: auto; white-space: pre-wrap; margin-top: 10px; }
+  .log-box { background: #090811; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px; font-family: monospace; font-size: 11px; color: #86efac; max-height: 170px; overflow-y: auto; white-space: pre-wrap; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -115,42 +105,42 @@
   </div>
 </div>
 
-<div class="hero" onclick="openCatalog('all')">
-  <div class="hero-sub">Y-OS 1.1.1 • KTV REMOTE</div>
-  <div class="hero-title">New Releases</div>
-  <div class="hero-date" id="dbSummary">Katalog Lokal &amp; Custom</div>
+<div class="hero" onclick="openCatalog('songs')">
+  <div class="hero-sub">Y-OS KTV • DIRECT LAN API</div>
+  <div class="hero-title">Cari &amp; Pilih Lagu</div>
+  <div class="hero-date" id="heroStatus">Menunggu sinkronisasi STB...</div>
   <div class="hero-foot">
-    <span>Ketuk untuk buka katalog lagu</span>
+    <span>Database langsung dari STB (:8080)</span>
     <span style="font-size:22px;">🎶</span>
   </div>
 </div>
 
 <div class="grid">
-  <div class="tile t-songs" onclick="openCatalog('all')">
+  <div class="tile t-songs" onclick="openCatalog('songs')">
     <div>
       <h3>Songs</h3>
-      <p id="countAll">8 lagu (song &amp; mysong)</p>
+      <p>Cari Judul di STB</p>
     </div>
     <div class="tile-icon">🔍</div>
   </div>
   <div class="tile t-artists" onclick="openCatalog('artists')">
     <div>
       <h3>Artists</h3>
-      <p>Mandarin • Indo • Barat</p>
+      <p>Cari Penyanyi di STB</p>
     </div>
     <div class="tile-icon">😎</div>
   </div>
   <div class="tile t-mysong" onclick="openCatalog('mysong')">
     <div>
       <h3>MySong</h3>
-      <p id="countMySong">Database Lagu Custom</p>
+      <p>Lagu Custom (99xxxxxx)</p>
     </div>
     <div class="tile-icon">🎵</div>
   </div>
   <div class="tile t-charts" onclick="openCatalog('charts')">
     <div>
-      <h3>Charts</h3>
-      <p>Top Hits KTV</p>
+      <h3>Top Hits</h3>
+      <p>Populer KTV</p>
     </div>
     <div class="tile-icon">🏆</div>
   </div>
@@ -172,37 +162,35 @@
 
 <div class="connect-bar" onclick="openConnect()">
   <div>
-    <h4>Scan QR / Connect IP STB</h4>
-    <span id="targetInfo">Target: 192.168.1.106 (WS:8081 / HTTP:8080)</span>
+    <h4>Pengaturan IP STB &amp; Log API</h4>
+    <span id="targetInfo">Target: http://192.168.1.106:8080/Api/...</span>
   </div>
-  <span style="font-size:24px;">📷</span>
+  <span style="font-size:24px;">⚙️</span>
 </div>
 
-<!-- Bottom Control Dock -->
 <div class="dock">
   <div class="now-row">
     <div class="now-info">
-      <div class="now-title" id="nowTitle">▶ Siap terhubung ke Y-OS STB</div>
-      <div class="now-sub" id="nowArtist">Ketuk SYNC untuk tarik status lagu</div>
+      <div class="now-title" id="nowTitle">Belum tersinkron ke STB</div>
+      <div class="now-sub" id="nowArtist">Ketuk SYNC untuk memuat lagu aktif</div>
     </div>
     <button class="sync-btn" onclick="syncStb(true)">↻ SYNC</button>
   </div>
   <div class="ctrl-row">
     <button class="c-btn" onclick="openQueue()"><span>📋</span>Queue</button>
-    <button class="c-btn on" id="btnVocal" onclick="sendControl('vocal')"><span>🎤</span>Vocals</button>
-    <button class="c-btn" id="btnPause" onclick="sendControl('pause')"><span>⏸</span>Pause</button>
-    <button class="c-btn" onclick="sendControl('replay')"><span>🔁</span>Replay</button>
-    <button class="c-btn" onclick="sendControl('next')"><span>⏭</span>Next</button>
-    <button class="c-btn" id="btnMute" onclick="sendControl('mute')"><span>🔇</span>Mute</button>
+    <button class="c-btn" id="btnVocal" onclick="toggleVocal()"><span>🎤</span>Mus/Voc</button>
+    <button class="c-btn on" id="btnPause" onclick="togglePlayPause()"><span>⏯</span>Play/Pause</button>
+    <button class="c-btn" onclick="sendNext()"><span>⏭</span>Next</button>
+    <button class="c-btn" onclick="sendReplay()"><span>🔁</span>Replay</button>
+    <button class="c-btn" id="btnMute" onclick="toggleMute()"><span>🔇</span>Mute</button>
   </div>
   <div class="vol-row">
     <span>🔊</span>
-    <input type="range" id="volSlider" min="0" max="100" value="75" onchange="sendVolume(this.value)" oninput="document.getElementById('volVal').textContent=this.value+'%'">
-    <span id="volVal">75%</span>
+    <input type="range" id="volSlider" min="0" max="100" value="60" onchange="setVolume(this.value)" oninput="document.getElementById('volVal').textContent=this.value+'%'">
+    <span id="volVal">60%</span>
   </div>
 </div>
 
-<!-- Modal Katalog / MySong / Queue / YouTube / Connect -->
 <div id="modal" class="modal">
   <div class="modal-head">
     <h2 id="modalTitle">Katalog Lagu</h2>
@@ -212,42 +200,30 @@
 </div>
 
 <script>
-  const DEFAULT_SONGS = [
-    { id: "149592", lang: "Indo", title: "Anyer 10 Maret", artist: "Endank Soekamti / Slank", isCustom: false },
-    { id: "60228757", lang: "Mandarin", title: "Tai Xiang Ai Ni (太想爱你)", artist: "Ban Dun Xiong Di (半吨兄弟)", isCustom: false },
-    { id: "129031", lang: "Mandarin", title: "Wo Lai Ren Jian Yi Tang", artist: "Wei Jia Yi", isCustom: false },
-    { id: "137056", lang: "Korea", title: "A", artist: "Rainbow (Korea)", isCustom: false },
-    { id: "99000000", lang: "Mandarin", title: "Zuo Ye De Hui Hen", artist: "Du Xiao Feng", isCustom: true }
-  ];
-
-  const LANG_MAP = {
-    "1": "Mandarin", "6": "Mandarin", "9": "Mandarin",
-    "2": "Kanton", "3": "Barat", "16": "Barat", "18": "Barat",
-    "4": "Jepang", "5": "Korea", "7": "Thai",
-    "8": "Melayu", "10": "Indo", "14": "Indo", "12": "Vietnam"
-  };
-
+  const SESSION_ID = "a83a6a04d7d00429";
   let state = {
     ip: localStorage.getItem("stb_ip") || "192.168.1.106",
-    mac: localStorage.getItem("stb_mac") || "00:82:10:5b:5f:96",
+    port: 8080,
     wsPort: 8081,
-    httpPort: 8080,
     connected: false,
-    songs: [],
-    queue: [],
-    logs: [],
-    vocalOn: true,
-    paused: false,
-    muted: false
+    originalState: false,
+    playState: true,
+    muted: false,
+    volume: 60,
+    playedList: [],
+    queueList: [],
+    searchResults: [],
+    artistResults: [],
+    logs: []
   };
 
   let ws = null;
-  let reconnectTimer = null;
+  let activeModalType = "";
 
   function logMsg(txt) {
     const t = new Date().toLocaleTimeString();
     state.logs.unshift(`[${t}] ${txt}`);
-    if (state.logs.length > 40) state.logs.pop();
+    if (state.logs.length > 50) state.logs.pop();
     const box = document.getElementById("stbLogBox");
     if (box) box.textContent = state.logs.join("\n");
   }
@@ -257,327 +233,368 @@
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    el._t = setTimeout(() => el.classList.remove("show"), 2400);
   }
 
-  function loadStoredSongs() {
-    try {
-      const saved = JSON.parse(localStorage.getItem("ktv_songs_db") || "[]");
-      state.songs = saved.length ? saved : DEFAULT_SONGS;
-    } catch (e) {
-      state.songs = DEFAULT_SONGS;
-    }
-    updateCounters();
-  }
-
-  function updateCounters() {
-    const customCount = state.songs.filter(s => s.isCustom).length;
-    document.getElementById("countAll").textContent = `${state.songs.length} lagu (song & mysong)`;
-    document.getElementById("countMySong").textContent = `${customCount} lagu custom (99xxxxxx)`;
-    document.getElementById("countQueue").textContent = `${state.queue.length} lagu di antrean`;
-    document.getElementById("ipLabel").textContent = state.ip;
-    document.getElementById("targetInfo").textContent = `Target: ${state.ip} (WS:${state.wsPort} / HTTP:${state.httpPort})`;
-  }
-
-  function setConnected(ok, reason) {
+  function setStatus(ok) {
     state.connected = ok;
-    const dot = document.getElementById("statusDot");
-    dot.className = "dot " + (ok ? "online" : "offline");
-    if (reason) logMsg(reason);
+    document.getElementById("statusDot").className = "dot " + (ok ? "online" : "");
+    document.getElementById("ipLabel").textContent = state.ip;
+    document.getElementById("targetInfo").textContent = `Target: http://${state.ip}:${state.port}/Api/...`;
   }
 
-  // Koneksi langsung ke WebSocket port 8081 + probe HTTP port 8080 (bebas CORS WebView)
-  function connectWebSocket() {
-    if (ws) {
-      try { ws.close(); } catch (e) {}
+  // Panggil API HTTP STB lewat jembatan Java NativeHttp (bebas blokir CORS WebView)
+  async function callStbApi(method, path, payloadObj) {
+    const url = `http://${state.ip}:${state.port}${path}`;
+    const bodyStr = payloadObj ? JSON.stringify(payloadObj) : "";
+    logMsg(`${method} ${path} ${bodyStr}`);
+
+    if (window.NativeHttp && typeof window.NativeHttp.request === "function") {
+      try {
+        const raw = window.NativeHttp.request(method, url, bodyStr);
+        const res = JSON.parse(raw);
+        logMsg(`RES (${res.status}): ${String(res.body).slice(0, 180)}`);
+        if (res.ok && res.body) {
+          const parsed = JSON.parse(res.body);
+          setStatus(true);
+          return parsed;
+        }
+      } catch (e) {
+        logMsg(`ERR: ${e.message}`);
+      }
+      setStatus(false);
+      return null;
+    } else {
+      try {
+        const opt = { method, headers: { "Content-Type": "application/json" } };
+        if (method === "POST") opt.body = bodyStr;
+        const r = await fetch(url, opt);
+        const parsed = await r.json();
+        setStatus(true);
+        return parsed;
+      } catch (e) {
+        setStatus(false);
+        return null;
+      }
     }
-    const wsUrl = `ws://${state.ip}:${state.wsPort}`;
-    logMsg(`Menghubungkan ke ${wsUrl} ...`);
+  }
+
+  // WebSocket port 8081 untuk menangkap hasil SearchSong & SearchSinger dari STB
+  function connectWs() {
+    if (ws) { try { ws.close(); } catch (e) {} }
     try {
-      ws = new WebSocket(wsUrl);
-      ws.onopen = () => {
-        setConnected(true, `Terhubung WS ${wsUrl}`);
-        showToast(`Terhubung ke STB ${state.ip}`);
-        requestSyncPayloads();
-      };
+      ws = new WebSocket(`ws://${state.ip}:${state.wsPort}`);
+      ws.onopen = () => logMsg(`WS terhubung ke ws://${state.ip}:${state.wsPort}`);
       ws.onmessage = (ev) => {
-        logMsg(`RX: ${String(ev.data).slice(0, 220)}`);
-        handleStbMessage(ev.data);
+        const raw = String(ev.data);
+        logMsg(`WS RX: ${raw.slice(0, 200)}`);
+        try {
+          const msg = JSON.parse(raw);
+          const d = msg.data || msg;
+          const list = d.songList || d.songs || d.list || (Array.isArray(d) ? d : null);
+          const singers = d.singerList || d.singers || null;
+
+          if (Array.isArray(singers) && singers.length > 0) {
+            state.artistResults = singers;
+            if (activeModalType === "artists") renderArtistResults();
+          }
+          if (Array.isArray(list)) {
+            state.searchResults = list;
+            if (activeModalType === "songs" || activeModalType === "mysong" || activeModalType === "charts" || activeModalType === "singerSongs") {
+              renderSongResults();
+            }
+          }
+        } catch (e) {}
       };
-      ws.onerror = () => {
-        logMsg(`WS ${state.wsPort} error, cek HTTP ${state.httpPort}...`);
-        probeHttpPort();
-      };
-      ws.onclose = () => {
-        clearTimeout(reconnectTimer);
-        reconnectTimer = setTimeout(connectWebSocket, 6000);
-      };
-    } catch (e) {
-      probeHttpPort();
-    }
-  }
-
-  // Probe HTTP port 8080 memakai mode no-cors agar tidak diblokir WebView
-  async function probeHttpPort() {
-    const controller = new AbortController();
-    const tid = setTimeout(() => controller.abort(), 2500);
-    try {
-      await fetch(`http://${state.ip}:${state.httpPort}/`, { mode: "no-cors", signal: controller.signal });
-      clearTimeout(tid);
-      setConnected(true, `HTTP ${state.ip}:${state.httpPort} merespons`);
-      return true;
-    } catch (e) {
-      clearTimeout(tid);
-      setConnected(false, `Timeout ke ${state.ip}`);
-      return false;
-    }
-  }
-
-  function requestSyncPayloads() {
-    const queries = [
-      { key: "GET_ALL_DATA" },
-      { cmd: "GetAllData" },
-      { action: "sync" }
-    ];
-    queries.forEach(q => sendWsJson(q));
-    // Panggil endpoint HTTP YCSOFT via no-cors
-    ["/VodListState/GetAllData", "/GetAllData"].forEach(path => {
-      fetch(`http://${state.ip}:${state.httpPort}${path}`, { mode: "no-cors" }).catch(() => {});
-    });
-  }
-
-  function sendWsJson(obj) {
-    const raw = JSON.stringify(obj);
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(raw);
-      logMsg(`TX WS: ${raw}`);
-      return true;
-    }
-    return false;
-  }
-
-  function handleStbMessage(raw) {
-    try {
-      const data = typeof raw === "string" ? JSON.parse(raw) : raw;
-      const payload = data.data || data;
-      if (Array.isArray(payload.playedList) && payload.playedList.length > 0) {
-        const cur = payload.playedList[0];
-        const title = cur.name || cur.songName || cur.annotation || "Lagu Aktif";
-        const singer = (cur.singers && cur.singers[0] && (cur.singers[0].name || cur.singers[0].annotation)) || "Y-OS KTV";
-        document.getElementById("nowTitle").textContent = `▶ ${title}`;
-        document.getElementById("nowArtist").textContent = `${singer} • Sinkron STB`;
-      }
-      if (Array.isArray(payload.cloudList) || Array.isArray(payload.waitList)) {
-        const list = payload.waitList || payload.cloudList || [];
-        state.queue = list.map(item => ({
-          id: String(item.id || item.songId || ""),
-          title: item.name || item.annotation || "Lagu Antrean",
-          artist: (item.singers && item.singers[0] && item.singers[0].annotation) || ""
-        }));
-        updateCounters();
-      }
+      ws.onclose = () => setTimeout(connectWs, 5000);
     } catch (e) {}
   }
 
+  // 1. Sinkronisasi Status & Antrean: GET /Api/VodList/GetAllData
   async function syncStb(manual) {
     if (manual) showToast("Menyinkronkan STB...");
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      requestSyncPayloads();
-    } else {
-      connectWebSocket();
-      const ok = await probeHttpPort();
-      if (!ok && manual) showToast(`STB belum merespons di ${state.ip}`);
-    }
-  }
-
-  function queueSong(song, top) {
-    state.queue[top ? "unshift" : "push"](song);
-    updateCounters();
-    document.getElementById("nowTitle").textContent = `▶ ${state.queue[0].title}`;
-    document.getElementById("nowArtist").textContent = `${state.queue[0].artist} • ID ${state.queue[0].id}`;
-
-    // Kirim perintah ke WS 8081 & HTTP 8080
-    sendWsJson({ key: top ? "TOP_SONG" : "ADD_SONG", songId: song.id, id: song.id, name: song.title, top: !!top });
-    const httpPath = top ? `/VodListState/TopSong?songId=${song.id}` : `/VodListState/AddSong?songId=${song.id}`;
-    fetch(`http://${state.ip}:${state.httpPort}${httpPath}`, { mode: "no-cors" }).catch(() => {});
-
-    showToast(top ? `Prioritas: ${song.title}` : `Masuk antrean: ${song.title}`);
-  }
-
-  function sendControl(cmd) {
-    if (cmd === "vocal") {
-      state.vocalOn = !state.vocalOn;
-      document.getElementById("btnVocal").classList.toggle("on", state.vocalOn);
-    } else if (cmd === "pause") {
-      state.paused = !state.paused;
-      document.getElementById("btnPause").classList.toggle("on", state.paused);
-    } else if (cmd === "mute") {
-      state.muted = !state.muted;
-      document.getElementById("btnMute").classList.toggle("on", state.muted);
-    } else if (cmd === "next" && state.queue.length > 0) {
-      state.queue.shift();
-      updateCounters();
-      if (state.queue[0]) {
-        document.getElementById("nowTitle").textContent = `▶ ${state.queue[0].title}`;
-        document.getElementById("nowArtist").textContent = state.queue[0].artist;
-      }
-    }
-
-    const keyMap = {
-      vocal: state.vocalOn ? "VOCAL_ON" : "VOCAL_OFF",
-      pause: state.paused ? "PAUSE" : "PLAY",
-      replay: "REPLAY",
-      next: "NEXT_SONG",
-      mute: state.muted ? "MUTE_ON" : "MUTE_OFF"
-    };
-    sendWsJson({ key: keyMap[cmd], cmd: cmd });
-    fetch(`http://${state.ip}:${state.httpPort}/PlayerControl?cmd=${cmd}`, { mode: "no-cors" }).catch(() => {});
-    showToast(`Perintah dikirim: ${cmd.toUpperCase()}`);
-  }
-
-  function sendVolume(val) {
-    sendWsJson({ key: "SET_VOLUME", volume: Number(val) });
-    fetch(`http://${state.ip}:${state.httpPort}/PlayerControl?cmd=volume&val=${val}`, { mode: "no-cors" }).catch(() => {});
-  }
-
-  function setMode(m) {
-    document.getElementById("modeKaraoke").classList.toggle("active", m === "karaoke");
-    document.getElementById("modeYt").classList.toggle("active", m === "yt");
-  }
-
-  // Parser langsung untuk file song.dat, usbsong.dat, dan all_songList.json
-  function handleFileImport(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const isUsbFile = file.name.toLowerCase().includes("usb");
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const text = e.target.result;
-      const parsed = [];
-      if (file.name.endsWith(".json")) {
-        try {
-          const obj = JSON.parse(text);
-          const arr = (obj.data && (obj.data.playListOrSongList || obj.data.list)) || obj.songs || [];
-          arr.forEach((item, idx) => {
-            parsed.push({
-              id: String(item.id || idx),
-              lang: "KTV",
-              title: item.title || item.name || "Untitled",
-              artist: item.singer || "Playlist / Cloud",
-              isCustom: false
-            });
-          });
-        } catch (err) {}
-      } else {
-        const lines = text.split(/\r?\n/);
-        for (let i = 0; i < lines.length; i++) {
-          const cols = lines[i].split("\t");
-          if (cols.length >= 3 && cols[0].trim()) {
-            const id = cols[0].trim();
-            const langCode = (cols[1] || "").trim();
-            const title = (cols[2] || "").trim();
-            const artist = (cols[7] || "Unknown Artist").trim();
-            if (title) {
-              parsed.push({
-                id,
-                lang: LANG_MAP[langCode] || "KTV",
-                title,
-                artist,
-                isCustom: isUsbFile || id.startsWith("99")
-              });
-            }
-          }
-        }
-      }
-      if (parsed.length > 0) {
-        // Gabungkan tanpa duplikat ID (maks 15.000 lagu agar ringan di WebView)
-        const map = new Map();
-        state.songs.forEach(s => map.set(s.id, s));
-        parsed.slice(0, 15000).forEach(s => map.set(s.id, s));
-        state.songs = Array.from(map.values());
-        try { localStorage.setItem("ktv_songs_db", JSON.stringify(state.songs.slice(0, 8000))); } catch (err) {}
-        updateCounters();
-        showToast(`Berhasil muat ${parsed.length} lagu dari ${file.name}`);
-        openCatalog(isUsbFile ? "mysong" : "all");
-      } else {
-        showToast("Format file tidak dikenali");
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  function openCatalog(filter) {
-    const titles = { all: "Katalog Songs & MySong", artists: "Cari Penyanyi", mysong: "MySong (Custom 99xxxxxx)", charts: "Top Hits KTV" };
-    document.getElementById("modalTitle").textContent = titles[filter] || "Katalog Lagu";
-    const body = document.getElementById("modalBody");
-    body.innerHTML = `
-      <div class="search-box">
-        <input id="catSearch" type="text" placeholder="Ketik judul lagu, artis, atau ID..." oninput="renderSongList('${filter}')">
-        <label class="btn-secondary" style="display:flex;align-items:center;cursor:pointer;">
-          📂 Import .dat
-          <input type="file" accept=".dat,.txt,.json" style="display:none" onchange="handleFileImport(event)">
-        </label>
-      </div>
-      <div id="songListWrap" class="list-wrap"></div>
-    `;
-    document.getElementById("modal").classList.add("open");
-    renderSongList(filter);
-  }
-
-  function renderSongList(filter) {
-    const q = (document.getElementById("catSearch")?.value || "").toLowerCase();
-    let list = state.songs;
-    if (filter === "mysong") list = list.filter(s => s.isCustom);
-    if (q) {
-      list = list.filter(s => s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q) || s.id.includes(q));
-    }
-    const wrap = document.getElementById("songListWrap");
-    if (!list.length) {
-      wrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">Tidak ada lagu ditemukan. Ketuk <b>📂 Import .dat</b> untuk memuat <code>song.dat</code> atau <code>usbsong.dat</code>.</div>`;
+    const res = await callStbApi("GET", "/Api/VodList/GetAllData", null);
+    if (!res || !res.data) {
+      if (manual) showToast(`Gagal terhubung ke ${state.ip}:8080`);
+      document.getElementById("heroStatus").textContent = `Offline (${state.ip}:8080 tidak merespons)`;
       return;
     }
-    wrap.innerHTML = list.slice(0, 80).map(s => `
+
+    const played = Array.isArray(res.data.playedList) ? res.data.playedList : [];
+    const cloud = Array.isArray(res.data.cloudList) ? res.data.cloudList : [];
+    state.playedList = played;
+    state.queueList = cloud;
+
+    document.getElementById("countQueue").textContent = `${cloud.length} lagu di antrean`;
+    document.getElementById("heroStatus").textContent = `Terhubung ke STB • ${played.length} riwayat, ${cloud.length} antrean`;
+
+    if (played.length > 0) {
+      const cur = played[0];
+      const title = cur.annotation || cur.songName || "Lagu Aktif";
+      const singer = (cur.singers && cur.singers[0] && (cur.singers[0].annotation || cur.singers[0].singerName)) || "Y-OS KTV";
+      document.getElementById("nowTitle").textContent = `▶ ${title}`;
+      document.getElementById("nowArtist").textContent = `${singer} • ID ${cur.songId || ""}`;
+
+      if (cur.customEffect) {
+        state.originalState = !!cur.customEffect.isOriginal;
+        state.volume = Number(cur.customEffect.volume || 60);
+        document.getElementById("btnVocal").classList.toggle("on", state.originalState);
+        document.getElementById("volSlider").value = state.volume;
+        document.getElementById("volVal").textContent = state.volume + "%";
+      }
+    } else {
+      document.getElementById("nowTitle").textContent = "STB Terhubung (Standby)";
+      document.getElementById("nowArtist").textContent = "Pilih lagu untuk mulai memutar";
+    }
+
+    if (activeModalType === "queue") openQueue();
+    if (manual) showToast("Tersinkron dengan STB!");
+  }
+
+  // 2. Tambah Lagu: POST /Api/VodList/AddTask
+  async function addSongToStb(songId, title) {
+    const res = await callStbApi("POST", "/Api/VodList/AddTask", {
+      source: "AddSong" + SESSION_ID,
+      ids: [String(songId)]
+    });
+    if (res && res.return_code === 1) {
+      showToast(`Ditambahkan: ${title || songId}`);
+      setTimeout(() => syncStb(false), 450);
+    } else {
+      showToast("Gagal mengirim lagu ke STB");
+    }
+  }
+
+  // 3. Kontrol Pemutar: POST /Api/Player/SetStatus
+  async function toggleVocal() {
+    state.originalState = !state.originalState;
+    document.getElementById("btnVocal").classList.toggle("on", state.originalState);
+    const res = await callStbApi("POST", "/Api/Player/SetStatus", { originalState: state.originalState });
+    if (res && res.return_code === 1) showToast(state.originalState ? "Vokal: ON (Asli)" : "Vokal: OFF (Musik)");
+  }
+
+  async function togglePlayPause() {
+    state.playState = !state.playState;
+    document.getElementById("btnPause").classList.toggle("on", state.playState);
+    const res = await callStbApi("POST", "/Api/Player/SetStatus", { playState: state.playState });
+    if (res && res.return_code === 1) showToast(state.playState ? "Lanjut Putar" : "Pause");
+  }
+
+  async function setVolume(val) {
+    state.volume = Number(val);
+    await callStbApi("POST", "/Api/Player/SetStatus", { volume: state.volume });
+  }
+
+  async function toggleMute() {
+    state.muted = !state.muted;
+    document.getElementById("btnMute").classList.toggle("on", state.muted);
+    await callStbApi("POST", "/Api/Player/SetStatus", { muteState: state.muted, volume: state.muted ? 0 : state.volume });
+  }
+
+  async function sendNext() {
+    const res = await callStbApi("POST", "/Api/Player/SetStatus", { next: true });
+    if (res && res.return_code === 1) {
+      showToast("Lagu dilewati (Next)");
+      setTimeout(() => syncStb(false), 600);
+    }
+  }
+
+  async function sendReplay() {
+    const res = await callStbApi("POST", "/Api/Player/SetStatus", { replay: true });
+    if (res && res.return_code === 1) showToast("Ulang lagu (Replay)");
+  }
+
+  // 4. Pencarian Lagu & Penyanyi di Database STB
+  async function searchSongsStb(keyword, isCustomOnly) {
+    const q = isCustomOnly && !keyword ? "99" : keyword;
+    const wrap = document.getElementById("resultWrap");
+    if (wrap) wrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px;">Mencari di database STB...</div>`;
+
+    const res = await callStbApi("POST", "/Api/Song/SearchSong", {
+      sort: 0,
+      source: "SongsBySearch" + SESSION_ID,
+      itemCount: 0,
+      pageIndex: 1,
+      pageCapacity: 30,
+      getTotal: false,
+      getKeyBoardStatus: true,
+      keyboardType: 0,
+      keyBoardContent: q
+    });
+
+    if (res && res.data && Array.isArray(res.data.songList)) {
+      state.searchResults = res.data.songList;
+      renderSongResults();
+    } else if (res && res.return_code === 1) {
+      setTimeout(() => {
+        if (wrap && wrap.textContent.includes("Mencari")) {
+          renderSongResults();
+        }
+      }, 900);
+    }
+  }
+
+  async function searchSingersStb(keyword) {
+    const wrap = document.getElementById("resultWrap");
+    if (wrap) wrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px;">Mencari penyanyi di STB...</div>`;
+
+    const res = await callStbApi("POST", "/Api/Song/SearchSinger", {
+      sort: 0,
+      source: "ArtistBySearch" + SESSION_ID,
+      itemCount: 0,
+      pageIndex: 1,
+      pageCapacity: 30,
+      getTotal: false,
+      getKeyBoardStatus: true,
+      keyboardType: 0,
+      keyBoardContent: keyword,
+      sortIndex: -1,
+      areaIndex: -1
+    });
+
+    if (res && res.data && Array.isArray(res.data.singerList)) {
+      state.artistResults = res.data.singerList;
+      renderArtistResults();
+    } else if (res && res.return_code === 1) {
+      setTimeout(renderArtistResults, 900);
+    }
+  }
+
+  async function loadSongsBySinger(singerId, singerName) {
+    activeModalType = "singerSongs";
+    document.getElementById("modalTitle").textContent = singerName;
+    document.getElementById("modalBody").innerHTML = `<div id="resultWrap" class="list-wrap"><div style="text-align:center;color:var(--muted);padding:24px;">Memuat lagu ${singerName}...</div></div>`;
+
+    const res = await callStbApi("POST", "/Api/Song/SearchSongBySinger", {
+      sort: 0,
+      source: "SongsByArtist" + SESSION_ID,
+      pageIndex: 1,
+      pageCapacity: 30,
+      getTotal: false,
+      getKeyBoardStatus: true,
+      keyboardType: 0,
+      keyBoardContent: "",
+      singerId: String(singerId)
+    });
+
+    if (res && res.data && Array.isArray(res.data.songList)) {
+      state.searchResults = res.data.songList;
+      renderSongResults();
+    } else if (res && res.return_code === 1) {
+      setTimeout(renderSongResults, 900);
+    }
+  }
+
+  function renderSongResults() {
+    const wrap = document.getElementById("resultWrap");
+    if (!wrap) return;
+    let list = state.searchResults || [];
+    if (activeModalType === "mysong") {
+      list = list.filter(s => String(s.songId || s.id || "").startsWith("99"));
+    }
+    if (!list.length) {
+      wrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">Ketik kata kunci judul lagu lalu tekan <b>Cari</b> (atau pilih dari riwayat STB di bawah).</div>` +
+        state.playedList.map(s => songCardHtml(s)).join("");
+      return;
+    }
+    wrap.innerHTML = list.map(s => songCardHtml(s)).join("");
+  }
+
+  function songCardHtml(s) {
+    const id = s.songId || s.id || "";
+    const title = s.annotation || s.songName || s.name || "Untitled";
+    const singer = (s.singers && s.singers[0] && (s.singers[0].annotation || s.singers[0].singerName)) || s.singerName || "KTV";
+    const safeTitle = String(title).replace(/'/g, "");
+    return `
       <div class="song-item">
         <div class="song-meta">
-          <h4><span class="badge">${s.isCustom ? "MYSONG" : s.lang}</span>${s.title}</h4>
-          <p>${s.artist} • ID: ${s.id}</p>
+          <h4><span class="badge">${String(id).startsWith("99") ? "MYSONG" : id}</span>${title}</h4>
+          <p>${singer}</p>
         </div>
-        <div class="song-actions">
-          <button class="pill-act act-top" onclick='queueSong(${JSON.stringify(s)}, true)'>Top</button>
-          <button class="pill-act act-add" onclick='queueSong(${JSON.stringify(s)}, false)'>+ Antre</button>
-        </div>
+        <button class="pill-act" onclick="addSongToStb('${id}', '${safeTitle}')">+ Pilih</button>
       </div>
-    `).join("");
+    `;
+  }
+
+  function renderArtistResults() {
+    const wrap = document.getElementById("resultWrap");
+    if (!wrap) return;
+    const list = state.artistResults || [];
+    if (!list.length) {
+      wrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">Ketik nama penyanyi lalu tekan <b>Cari</b>.</div>`;
+      return;
+    }
+    wrap.innerHTML = list.map(a => {
+      const sid = a.singerId || a.id || "";
+      const name = a.annotation || a.singerName || a.name || "Artist";
+      const safeName = String(name).replace(/'/g, "");
+      return `
+        <div class="song-item" onclick="loadSongsBySinger('${sid}', '${safeName}')">
+          <div class="song-meta">
+            <h4>${name}</h4>
+            <p>ID Penyanyi: ${sid}</p>
+          </div>
+          <button class="pill-act">Lihat Lagu</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openCatalog(type) {
+    activeModalType = type;
+    const titles = { songs: "Cari Lagu STB", artists: "Cari Penyanyi STB", mysong: "MySong (Custom 99xxxxxx)", charts: "Top Hits KTV" };
+    document.getElementById("modalTitle").textContent = titles[type] || "Katalog";
+    const isArtist = type === "artists";
+    document.getElementById("modalBody").innerHTML = `
+      <div class="search-box">
+        <input id="stbSearchInput" type="text" placeholder="${isArtist ? "Ketik nama penyanyi (mis. Judika)..." : "Ketik judul lagu (mis. Judika, Mama)..."}" onkeydown="if(event.key==='Enter')triggerSearch()">
+        <button class="btn-primary" onclick="triggerSearch()">Cari</button>
+      </div>
+      <div id="resultWrap" class="list-wrap"></div>
+    `;
+    document.getElementById("modal").classList.add("open");
+    if (isArtist) {
+      searchSingersStb("");
+    } else {
+      searchSongsStb(type === "mysong" ? "99" : "", type === "mysong");
+    }
+  }
+
+  function triggerSearch() {
+    const q = document.getElementById("stbSearchInput").value.trim();
+    if (activeModalType === "artists") {
+      searchSingersStb(q);
+    } else {
+      searchSongsStb(q, activeModalType === "mysong");
+    }
   }
 
   function openQueue() {
-    document.getElementById("modalTitle").textContent = `Antrean Lagu (${state.queue.length})`;
+    activeModalType = "queue";
+    document.getElementById("modalTitle").textContent = `Antrean & Sedang Diputar`;
+    const list = [...state.playedList.slice(0, 1), ...state.queueList];
     const body = document.getElementById("modalBody");
-    if (!state.queue.length) {
-      body.innerHTML = `<div style="text-align:center;color:var(--muted);padding:30px;font-size:13px;">Antrean masih kosong. Pilih lagu dari katalog atau YouTube.</div>`;
+    if (!list.length) {
+      body.innerHTML = `<div style="text-align:center;color:var(--muted);padding:30px;font-size:13px;">Antrean kosong. Ketuk SYNC atau pilih lagu terlebih dahulu.</div>`;
     } else {
-      body.innerHTML = `<div class="list-wrap">` + state.queue.map((s, i) => `
-        <div class="song-item">
-          <div class="song-meta">
-            <h4>#${i + 1} ${s.title}</h4>
-            <p>${s.artist}</p>
+      body.innerHTML = `<div class="list-wrap">` + list.map((s, idx) => {
+        const title = s.annotation || s.songName || "Lagu";
+        const singer = (s.singers && s.singers[0] && (s.singers[0].annotation || s.singers[0].singerName)) || "";
+        return `
+          <div class="song-item">
+            <div class="song-meta">
+              <h4><span class="badge">${idx === 0 ? "PLAYING" : "#" + idx}</span>${title}</h4>
+              <p>${singer} • ID ${s.songId || ""}</p>
+            </div>
           </div>
-          <button class="pill-act act-top" onclick="promoteQueue(${i})">Naikkan</button>
-        </div>
-      `).join("") + `</div>`;
+        `;
+      }).join("") + `</div>`;
     }
     document.getElementById("modal").classList.add("open");
   }
 
-  function promoteQueue(idx) {
-    if (idx <= 0) return;
-    const item = state.queue.splice(idx, 1)[0];
-    state.queue.unshift(item);
-    updateCounters();
-    openQueue();
-  }
-
   function openYoutube() {
+    activeModalType = "youtube";
     setMode("yt");
     document.getElementById("modalTitle").textContent = "YouTube KTV (NewPipe)";
     document.getElementById("modalBody").innerHTML = `
@@ -585,8 +602,8 @@
         <input id="ytQuery" type="text" placeholder="Cari lagu karaoke YouTube..." onkeydown="if(event.key==='Enter')searchYt()">
         <button class="btn-primary" onclick="searchYt()">Cari</button>
       </div>
-      <div id="ytResults" class="list-wrap">
-        <div style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">Ketik judul lagu lalu tekan <b>Cari</b> untuk mengirim video YouTube ke STB.</div>
+      <div id="resultWrap" class="list-wrap">
+        <div style="text-align:center;color:var(--muted);padding:24px;font-size:13px;">Ketik judul lagu lalu tekan <b>Cari</b>.</div>
       </div>
     `;
     document.getElementById("modal").classList.add("open");
@@ -595,7 +612,7 @@
   async function searchYt() {
     const q = document.getElementById("ytQuery").value.trim();
     if (!q) return;
-    const wrap = document.getElementById("ytResults");
+    const wrap = document.getElementById("resultWrap");
     wrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px;">Mencari "${q}"...</div>`;
 
     const mirrors = [
@@ -609,16 +626,14 @@
         if (data && Array.isArray(data.items) && data.items.length) {
           wrap.innerHTML = data.items.slice(0, 15).map(v => {
             const vid = (v.url || "").split("v=")[1] || "";
-            const songObj = { id: "YT_" + vid, lang: "YT", title: v.title, artist: v.uploaderName || "YouTube", isCustom: false, ytId: vid };
+            const safeTitle = String(v.title || "").replace(/'/g, "");
             return `
               <div class="song-item">
                 <div class="song-meta">
                   <h4><span class="badge" style="background:#dc2626;color:#fff;">YT</span>${v.title}</h4>
                   <p>${v.uploaderName || "YouTube"}</p>
                 </div>
-                <div class="song-actions">
-                  <button class="pill-act act-add" onclick='playYoutube(${JSON.stringify(songObj)})'>Putar</button>
-                </div>
+                <button class="pill-act" onclick="addSongToStb('${vid}', '${safeTitle}')">+ Putar</button>
               </div>
             `;
           }).join("");
@@ -626,60 +641,50 @@
         }
       } catch (e) {}
     }
-    wrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px;">Pastikan HP terhubung ke Wi-Fi berinternet untuk mencari YouTube.</div>`;
-  }
-
-  function playYoutube(song) {
-    queueSong(song, true);
-    sendWsJson({ key: "PLAY_YOUTUBE", videoId: song.ytId, url: `https://www.youtube.com/watch?v=${song.ytId}`, title: song.title });
-    fetch(`http://${state.ip}:${state.httpPort}/YoutubePlay?id=${song.ytId}`, { mode: "no-cors" }).catch(() => {});
+    wrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px;">Gagal memuat YouTube (pastikan Wi-Fi memiliki akses internet).</div>`;
   }
 
   function openConnect() {
-    document.getElementById("modalTitle").textContent = "Koneksi STB Y-OS";
+    activeModalType = "connect";
+    document.getElementById("modalTitle").textContent = "Koneksi STB & Log API";
     document.getElementById("modalBody").innerHTML = `
-      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">IP Lokal STB atau Tempel Link QR Megaswara:</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">IP Lokal STB Y-OS:</div>
       <div class="search-box">
-        <input id="ipInput" type="text" value="${state.ip}" placeholder="192.168.1.106 atau https://webapp.megaswara.id?...">
-        <button class="btn-primary" onclick="saveAndConnect()">Hubungkan</button>
+        <input id="ipInput" type="text" value="${state.ip}" placeholder="192.168.1.106">
+        <button class="btn-primary" onclick="saveIp()">Simpan &amp; Sync</button>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <button class="btn-secondary" style="flex:1;" onclick="syncStb(true)">↻ Tes Koneksi (WS 8081 / HTTP 8080)</button>
+        <button class="btn-secondary" style="flex:1;" onclick="syncStb(true)">↻ Tes GET /Api/VodList/GetAllData</button>
       </div>
-      <div style="font-size:11px;color:var(--muted);margin-top:4px;">Log Komunikasi STB (Real-time):</div>
-      <div id="stbLogBox" class="log-box">${state.logs.join("\n") || "Menunggu respons STB..."}</div>
+      <div style="font-size:11px;color:var(--muted);">Log Komunikasi HTTP &amp; WS STB:</div>
+      <div id="stbLogBox" class="log-box">${state.logs.join("\n") || "Belum ada log..."}</div>
     `;
     document.getElementById("modal").classList.add("open");
   }
 
-  function saveAndConnect() {
-    let val = document.getElementById("ipInput").value.trim();
-    if (val.includes("ip=")) {
-      try {
-        const u = new URL(val);
-        if (u.searchParams.get("ip")) val = u.searchParams.get("ip");
-        if (u.searchParams.get("mac")) {
-          state.mac = u.searchParams.get("mac");
-          localStorage.setItem("stb_mac", state.mac);
-        }
-      } catch (e) {}
-    }
+  function saveIp() {
+    const val = document.getElementById("ipInput").value.trim();
     if (val) {
       state.ip = val;
       localStorage.setItem("stb_ip", state.ip);
-      updateCounters();
-      connectWebSocket();
-      showToast(`Target diubah ke ${state.ip}`);
+      connectWs();
+      syncStb(true);
     }
   }
 
+  function setMode(m) {
+    document.getElementById("modeKaraoke").classList.toggle("active", m === "karaoke");
+    document.getElementById("modeYt").classList.toggle("active", m === "yt");
+  }
+
   function closeModal() {
+    activeModalType = "";
     document.getElementById("modal").classList.remove("open");
     setMode("karaoke");
   }
 
-  loadStoredSongs();
-  connectWebSocket();
+  connectWs();
+  syncStb(false);
 </script>
 </body>
 </html>
