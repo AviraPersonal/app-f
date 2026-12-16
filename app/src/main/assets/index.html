@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>iPLAY Y-OS KTV Remote</title>
+  <style>
+    :root {
+      --bg-dark: #12092b;
+      --bg-mid: #23114f;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --accent-pink: #ff4f9a;
+      --accent-amber: #ffbe3d;
+      --accent-cyan: #2ad4ff;
+      --accent-green: #2ee59d;
+      --text-main: #ffffff;
+      --text-sub: rgba(255, 255, 255, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 10%, #3d1c87 0%, #1d0d47 50%, #110829 100%);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      gap: 8px;
+      background: rgba(16, 8, 38, 0.78);
+      border-bottom: 1px solid var(--card-border);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ff3d8b, #6e45ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .mode-pills {
+      display: flex;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+
+    .mode-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-pill.active {
+      background: #fff6d6;
+      color: #24124d;
+    }
+
+    .conn-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(46, 229, 157, 0.45);
+      background: rgba(46, 229, 157, 0.14);
+      color: #b7ffdf;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .conn-btn.offline {
+      border-color: rgba(255, 190, 61, 0.5);
+      background: rgba(255, 190, 61, 0.16);
+      color: #ffe29e;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2ee59d;
+    }
+
+    .conn-btn.offline .dot {
+      background: #ffbe3d;
+    }
+
+    /* MAIN SCROLL VIEWPORT */
+    .viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* HOME BENTO GRID */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .bento-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .tile-hero {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+    }
+
+    .tile {
+      border-radius: 20px;
+      padding: 16px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .tile:active {
+      transform: scale(0.97);
+    }
+
+    .tile-hero {
+      grid-column: span 2;
+      min-height: 148px;
+      background: linear-gradient(135deg, #d7efff 0%, #f1f9ff 55%, #d6f5e8 100%);
+      color: #161433;
+    }
+
+    .tile-songs { background: linear-gradient(135deg, #f3a6ff 0%, #a86bff 100%); }
+    .tile-artists { background: linear-gradient(135deg, #ff7c6e 0%, #ff477e 100%); }
+    .tile-playlists { background: linear-gradient(135deg, #ff99d6 0%, #ffbe55 100%); }
+    .tile-charts { background: linear-gradient(135deg, #ffd447 0%, #ff9500 100%); }
+    .tile-new { background: linear-gradient(135deg, #27e8a7 0%, #0ea5e9 100%); }
+    .tile-yt { background: linear-gradient(135deg, #ff5f45 0%, #d91b24 100%); }
+    .tile-connect {
+      grid-column: span 2;
+      min-height: 78px;
+      background: linear-gradient(135deg, rgba(42, 212, 255, 0.22), rgba(110, 69, 255, 0.28));
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .tile-title {
+      font-size: 16px;
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .tile-sub {
+      font-size: 12px;
+      opacity: 0.88;
+    }
+
+    .tile-badge {
+      font-size: 28px;
+      align-self: flex-end;
+    }
+
+    /* SECTION TABS */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .sub-tabs::-webkit-scrollbar { display: none; }
+
+    .sub-tab {
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-sub);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: #ffffff;
+      color: #1d0d47;
+      border-color: #ffffff;
+    }
+
+    /* SEARCH BAR */
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input::placeholder { color: rgba(255, 255, 255, 0.5); }
+
+    .btn-primary {
+      border: none;
+      border-radius: 14px;
+      padding: 0 16px;
+      font-weight: 800;
+      font-size: 13px;
+      background: linear-gradient(135deg, #ffbe3d, #ff7b00);
+      color: #1d0d47;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    /* SONG & YT LIST */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .song-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .song-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #5c2de0, #ff4f9a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .song-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .song-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .song-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .song-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .tag-yt { background: #e11d48; }
+    .tag-mysong { background: #059669; }
+
+    .song-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-action {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .icon-action.top-btn {
+      background: rgba(42, 212, 255, 0.22);
+      border-color: rgba(42, 212, 255, 0.45);
+      color: #9beeff;
+    }
+
+    /* ARTIST GRID */
+    .artist-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .artist-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .artist-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .artist-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      background: linear-gradient(135deg, #ff7c6e, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    /* BOTTOM CONTROL DOCK */
+    .dock {
+      background: rgba(14, 7, 34, 0.94);
+      border-top: 1px solid var(--card-border);
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .now-playing-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 7px 10px;
+      border-radius: 12px;
+    }
+
+    .np-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .np-title {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-artist {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .sync-chip {
+      border: 1px solid rgba(42, 212, 255, 0.45);
+      background: rgba(42, 212, 255, 0.16);
+      color: #a5f3fc;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dock-controls {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.active {
+      background: rgba(46, 229, 157, 0.2);
+      border-color: rgba(46, 229, 157, 0.55);
+      color: #9effd5;
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .vol-row input[type="range"] {
+      flex: 1;
+      accent-color: #ffbe3d;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 3, 18, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #1d1042;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .tab-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-switch button {
+      border: none;
+      padding: 8px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 12px;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .tab-switch button.active {
+      background: #ffffff;
+      color: #1d1042;
+    }
+
+    video#qrVideo {
+      width: 100%;
+      height: 200px;
+      background: #0a0518;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--card-border);
+    }
+
+    .log-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 12, 48, 0.96);
+      border: 1px solid rgba(46, 229, 157, 0.5);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 80;
+      display: none;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand" onclick="goHome()">
+        <div class="brand-icon">▶</div>
+        <span>iPLAY</span>
+      </div>
+
+      <div class="mode-pills">
+        <button class="mode-pill active" id="navHomeBtn" onclick="goHome()">🎤 Karaoke</button>
+        <button class="mode-pill" id="navYtBtn" onclick="openView('youtube')">▶️ YouTube</button>
+      </div>
+
+      <button class="conn-btn offline" id="connStatusBtn" onclick="openConnectModal()">
+        <span class="dot"></span>
+        <span id="connLabel">192.168.0.131:8080</span>
+      </button>
+    </header>
+
+    <!-- TOAST -->
+    <div class="toast" id="toastBox"></div>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="viewport" id="mainViewport">
+      <!-- VIEW: HOME -->
+      <section id="viewHome" class="bento-grid">
+        <div class="tile tile-hero" onclick="openView('songs', 'new')">
+          <div>
+            <div style="font-size:13px;font-weight:800;opacity:0.75;">Y-OS 1.1.1 • KTV REMOTE</div>
+            <div style="font-size:28px;font-weight:900;margin-top:6px;">New Releases</div>
+            <div style="font-size:14px;font-weight:700;opacity:0.75;margin-top:2px;">JULY 07 - 2026</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:700;">Ketuk untuk buka katalog lagu</span>
+            <span style="font-size:24px;">🎶</span>
+          </div>
+        </div>
+
+        <div class="tile tile-songs" onclick="openView('songs', 'all')">
+          <div class="tile-title">Songs</div>
+          <div class="tile-sub" id="songCountLabel">song & mysong</div>
+          <div class="tile-badge">🔍</div>
+        </div>
+
+        <div class="tile tile-artists" onclick="openView('artists')">
+          <div class="tile-title">Artists</div>
+          <div class="tile-sub">Mandarin • Indo • Barat</div>
+          <div class="tile-badge">😎</div>
+        </div>
+
+        <div class="tile tile-playlists" onclick="openView('songs', 'mysong')">
+          <div class="tile-title">MySong</div>
+          <div class="tile-sub">Database Lagu Custom</div>
+          <div class="tile-badge">🎵</div>
+        </div>
+
+        <div class="tile tile-charts" onclick="openView('songs', 'charts')">
+          <div class="tile-title">Charts</div>
+          <div class="tile-sub">Top Hits KTV</div>
+          <div class="tile-badge">🏆</div>
+        </div>
+
+        <div class="tile tile-new" onclick="openView('queue')">
+          <div class="tile-title">Queue List</div>
+          <div class="tile-sub" id="queueCountLabel">Antrean Lagu</div>
+          <div class="tile-badge">📋</div>
+        </div>
+
+        <div class="tile tile-yt" onclick="openView('youtube')">
+          <div class="tile-title">YouTube</div>
+          <div class="tile-sub">NewPipe Search</div>
+          <div class="tile-badge">▶️</div>
+        </div>
+
+        <div class="tile tile-connect" onclick="openConnectModal()">
+          <div>
+            <div class="tile-title">Scan QR / Connect IP STB</div>
+            <div class="tile-sub" id="homeConnDetail">Target: 192.168.0.131 • MAC: 00:82:10:5b:5f:96</div>
+          </div>
+          <div style="font-size:26px;">📷</div>
+        </div>
+      </section>
+
+      <!-- VIEW: SONGS -->
+      <section id="viewSongs" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-filter="all" onclick="filterSongs('all', this)">Semua</button>
+          <button class="sub-tab" data-filter="song" onclick="filterSongs('song', this)">DB: song</button>
+          <button class="sub-tab" data-filter="mysong" onclick="filterSongs('mysong', this)">DB: mysong</button>
+          <button class="sub-tab" data-filter="Mandarin" onclick="filterSongs('Mandarin', this)">Mandarin</button>
+          <button class="sub-tab" data-filter="Indonesia" onclick="filterSongs('Indonesia', this)">Indonesia</button>
+          <button class="sub-tab" data-filter="English" onclick="filterSongs('English', this)">English</button>
+          <button class="sub-tab" onclick="goHome()">← Home</button>
+        </div>
+
+        <div class="search-row">
+          <input type="text" id="songSearchInput" class="search-input" placeholder="Cari judul lagu, ID, atau artis..." oninput="renderSongList()" />
+          <button class="btn-secondary" onclick="syncFromStb(true)">↻ Sync DB</button>
+        </div>
+
+        <div id="songListContainer" class="list-stack"></div>
+      </section>
+
+      <!-- VIEW: ARTISTS -->
+      <section id="viewArtists" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:16px;">Pilih Artis</h3>
+          <button class="btn-secondary" onclick="goHome()">← Home</button>
+        </div>
+        <div id="artistGridContainer" class="artist-grid"></div>
+      </section>
+
+      <!-- VIEW: YOUTUBE -->
+      <section id="viewYoutube" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="sub-tabs">
+          <button class="sub-tab active" onclick="setYtPreset('karaoke hits', this)">Karaoke</button>
+          <button class="sub-tab" onclick="setYtPreset('lagu mandarin karaoke', this)">Mandarin</button>
+          <button class="sub-tab" onclick="setYtPreset('lagu indonesia karaoke', this)">Indonesia</button>
+          <button class="sub-tab" onclick="setYtPreset('dj remix nonstop', this)">Remix / DJ</button>
+          <button class="sub-tab" onclick="goHome()">← Home</button>
+        </div>
+
+        <div class="search-row">
+          <input type="text" id="ytSearchInput" class="search-input" placeholder="Ketik judul lagu YouTube atau tempel URL..." onkeydown="if(event.key==='Enter') searchYouTube()" />
+          <button class="btn-primary" onclick="searchYouTube()">Cari</button>
+        </div>
+
+        <div id="ytStatusText" style="font-size:12px;color:var(--text-sub);">Siap mencari via NewPipe Bridge / YouTube API</div>
+        <div id="ytResultsContainer" class="list-stack"></div>
+      </section>
+
+      <!-- VIEW: QUEUE -->
+      <section id="viewQueue" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:16px;">Antrean Lagu STB</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-secondary" onclick="syncFromStb(true)">↻ Refresh</button>
+            <button class="btn-secondary" onclick="goHome()">← Home</button>
+          </div>
+        </div>
+        <div id="queueListContainer" class="list-stack"></div>
+      </section>
+    </main>
+
+    <!-- BOTTOM DOCK -->
+    <footer class="dock">
+      <div class="now-playing-bar">
+        <div class="np-text">
+          <div class="np-title" id="npTitle">▶ Secret Love Song</div>
+          <div class="np-artist" id="npArtist">Little Mix / Jason Derulo • Menunggu Sync STB</div>
+        </div>
+        <button class="sync-chip" onclick="syncFromStb(true)">↻ SYNC</button>
+      </div>
+
+      <div class="dock-controls">
+        <button class="ctrl-btn" onclick="openView('queue')">
+          <span>📋</span><span>Queue</span>
+        </button>
+        <button class="ctrl-btn active" id="btnVocals" onclick="toggleVocals()">
+          <span>🎤</span><span>Vocals</span>
+        </button>
+        <button class="ctrl-btn" id="btnPause" onclick="togglePause()">
+          <span>⏸</span><span id="lblPause">Pause</span>
+        </button>
+        <button class="ctrl-btn" onclick="sendKtvCmd('replay')">
+          <span>🔁</span><span>Replay</span>
+        </button>
+        <button class="ctrl-btn" onclick="sendKtvCmd('next')">
+          <span>⏭</span><span>Next</span>
+        </button>
+        <button class="ctrl-btn" id="btnMute" onclick="toggleMute()">
+          <span>🔇</span><span>Mute</span>
+        </button>
+      </div>
+
+      <div class="vol-row">
+        <span>🔉</span>
+        <input type="range" id="volSlider" min="0" max="100" value="75" onchange="changeVolume(this.value)" />
+        <span id="volValue" style="width:32px;text-align:right;font-weight:700;">75%</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL: QR & IP CONNECT -->
+  <div class="modal-backdrop" id="connectModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>Koneksi STB KTV (LAN)</span>
+        <button class="btn-secondary" style="padding:4px 10px;" onclick="closeConnectModal()">✕</button>
+      </div>
+
+      <div class="tab-switch">
+        <button id="tabQrBtn" class="active" onclick="switchConnectTab('qr')">📷 Scan QR Code</button>
+        <button id="tabIpBtn" onclick="switchConnectTab('ip')">🌐 IP Saja</button>
+      </div>
+
+      <!-- TAB QR -->
+      <div id="paneQr" style="display:flex;flex-direction:column;gap:10px;">
+        <video id="qrVideo" playsinline muted></video>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-primary" style="flex:1;padding:10px;" onclick="startQrCamera()">Mulai Kamera QR</button>
+          <button class="btn-secondary" onclick="stopQrCamera()">Stop</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-sub);">Atau tempel teks hasil scan QR link STB:</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="qrTextInput" class="search-input" value="https://webapp.megaswara.id?mac=00:82:10:5b:5f:96&ip=192.168.0.131&code=373635" />
+          <button class="btn-primary" onclick="applyQrLink()">Pakai</button>
+        </div>
+      </div>
+
+      <!-- TAB IP SAJA -->
+      <div id="paneIp" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:12px;color:var(--text-sub);">Masukkan IP lokal STB (tanpa perlu scan QR):</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="ipOnlyInput" class="search-input" value="192.168.0.131" placeholder="192.168.0.131" />
+          <input type="text" id="portOnlyInput" class="search-input" style="max-width:88px;" value="8080" placeholder="Port" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" style="flex:1;" onclick="autoScanPorts()">Auto Scan Port</button>
+          <button class="btn-primary" style="flex:1;" onclick="connectByIp()">Connect IP</button>
+        </div>
+      </div>
+
+      <div class="log-box" id="connLogBox">
+        Siap terhubung ke STB lokal. Pilih Scan QR atau IP Saja, lalu tekan Sync.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      ip: "192.168.0.131",
+      port: "8080",
+      mac: "00:82:10:5b:5f:96",
+      code: "373635",
+      connected: false,
+      vocals: true,
+      paused: false,
+      muted: false,
+      volume: 75,
+      songFilter: "all",
+      nowPlaying: {
+        title: "Secret Love Song",
+        artist: "Little Mix / Jason Derulo",
+        source: "song"
+      },
+      songs: [
+        { id: "88880001", title: "Chan Fu (搀扶)", artist: "Ma Jiantao", lang: "Mandarin", db: "song" },
+        { id: "88880002", title: "Tai Xiang Ai Ni (太想爱你)", artist: "Ban Dun Xiong Di", lang: "Mandarin", db: "song" },
+        { id: "88880003", title: "Guan Jian Ci (关键词)", artist: "JJ Lin", lang: "Mandarin", db: "song" },
+        { id: "88880004", title: "Sial", artist: "Mahalini", lang: "Indonesia", db: "song" },
+        { id: "88880005", title: "Komang", artist: "Raim Laode", lang: "Indonesia", db: "song" },
+        { id: "88880006", title: "Die With A Smile", artist: "Bruno Mars & Lady Gaga", lang: "English", db: "song" },
+        { id: "99000001", title: "DJ Malam Pagi Remix", artist: "Saixse Remix", lang: "Indonesia", db: "mysong" },
+        { id: "99000002", title: "Yin Wei You Ni (因为有你)", artist: "Custom KTV", lang: "Mandarin", db: "mysong" }
+      ],
+      queue: [
+        { id: "88880001", title: "Chan Fu (搀扶)", artist: "Ma Jiantao", db: "song" },
+        { id: "88880004", title: "Sial", artist: "Mahalini", db: "song" }
+      ],
+      ytResults: []
+    };
+
+    let qrStream = null;
+    let qrScanTimer = null;
+
+    function loadSavedConfig() {
+      try {
+        const raw = localStorage.getItem("iplay_ktv_cfg");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.assign(state, parsed);
+        }
+      } catch (e) {}
+      document.getElementById("ipOnlyInput").value = state.ip;
+      document.getElementById("portOnlyInput").value = state.port;
+      updateConnUi();
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem("iplay_ktv_cfg", JSON.stringify({
+          ip: state.ip,
+          port: state.port,
+          mac: state.mac,
+          code: state.code
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => { box.style.display = "none"; }, 2600);
+    }
+
+    function updateConnUi() {
+      const btn = document.getElementById("connStatusBtn");
+      const lbl = document.getElementById("connLabel");
+      const detail = document.getElementById("homeConnDetail");
+      lbl.textContent = state.ip + ":" + state.port;
+      detail.textContent = "Target: " + state.ip + ":" + state.port + (state.mac ? " • MAC: " + state.mac : "");
+      if (state.connected) {
+        btn.classList.remove("offline");
+      } else {
+        btn.classList.add("offline");
+      }
+      document.getElementById("songCountLabel").textContent = state.songs.length + " lagu (song & mysong)";
+      document.getElementById("queueCountLabel").textContent = state.queue.length + " lagu di antrean";
+    }
+
+    function goHome() {
+      openView("home");
+    }
+
+    function openView(viewName, subFilter) {
+      const sections = ["viewHome", "viewSongs", "viewArtists", "viewYoutube", "viewQueue"];
+      sections.forEach(id => document.getElementById(id).classList.add("hidden"));
+
+      document.getElementById("navHomeBtn").classList.toggle("active", viewName !== "youtube");
+      document.getElementById("navYtBtn").classList.toggle("active", viewName === "youtube");
+
+      if (viewName === "home") {
+        document.getElementById("viewHome").classList.remove("hidden");
+      } else if (viewName === "songs") {
+        document.getElementById("viewSongs").classList.remove("hidden");
+        if (subFilter && subFilter !== "new" && subFilter !== "charts") {
+          state.songFilter = subFilter;
+          document.querySelectorAll("#viewSongs .sub-tab").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.filter === subFilter);
+          });
+        }
+        renderSongList();
+      } else if (viewName === "artists") {
+        document.getElementById("viewArtists").classList.remove("hidden");
+        renderArtistGrid();
+      } else if (viewName === "youtube") {
+        document.getElementById("viewYoutube").classList.remove("hidden");
+        if (state.ytResults.length === 0) {
+          document.getElementById("ytSearchInput").value = "karaoke hits";
+          searchYouTube();
+        }
+      } else if (viewName === "queue") {
+        document.getElementById("viewQueue").classList.remove("hidden");
+        renderQueueList();
+      }
+    }
+
+    function filterSongs(filter, btnEl) {
+      state.songFilter = filter;
+      document.querySelectorAll("#viewSongs .sub-tab").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderSongList();
+    }
+
+    function renderSongList() {
+      const q = (document.getElementById("songSearchInput").value || "").toLowerCase().trim();
+      const filtered = state.songs.filter(s => {
+        const matchTab =
+          state.songFilter === "all" ||
+          s.db === state.songFilter ||
+          s.lang === state.songFilter;
+        const matchQuery =
+          !q ||
+          s.title.toLowerCase().includes(q) ||
+          s.artist.toLowerCase().includes(q) ||
+          String(s.id).includes(q);
+        return matchTab && matchQuery;
+      });
+
+      const container = document.getElementById("songListContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="log-box">Lagu tidak ditemukan. Coba kata kunci lain atau tekan Sync DB.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => `
+        <div class="song-card">
+          <div class="song-thumb">${escapeHtml(s.title.slice(0, 2).toUpperCase())}</div>
+          <div class="song-info">
+            <div class="song-title">${escapeHtml(s.title)}</div>
+            <div class="song-meta">
+              <span class="tag ${s.db === 'mysong' ? 'tag-mysong' : ''}">${escapeHtml(s.db)}</span>
+              <span>${escapeHtml(s.artist)}</span>
+            </div>
+          </div>
+          <div class="song-actions">
+            <button class="icon-action top-btn" title="Prioritas Atas" onclick="queueSong('${escapeHtml(s.id)}', true)">↑</button>
+            <button class="icon-action" title="Tambah Antrean" onclick="queueSong('${escapeHtml(s.id)}', false)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderArtistGrid() {
+      const artists = [...new Set(state.songs.map(s => s.artist))];
+      const grid = document.getElementById("artistGridContainer");
+      grid.innerHTML = artists.map(name => `
+        <div class="artist-card" onclick="selectArtist('${escapeHtml(name)}')">
+          <div class="artist-avatar">${escapeHtml(name.slice(0, 2).toUpperCase())}</div>
+          <div style="font-size:12px;font-weight:700;">${escapeHtml(name)}</div>
+        </div>
+      `).join("");
+    }
+
+    function selectArtist(artistName) {
+      openView("songs", "all");
+      document.getElementById("songSearchInput").value = artistName;
+      renderSongList();
+    }
+
+    function renderQueueList() {
+      const container = document.getElementById("queueListContainer");
+      if (state.queue.length === 0) {
+        container.innerHTML = '<div class="log-box">Antrean kosong.</div>';
+        return;
+      }
+      container.innerHTML = state.queue.map((item, idx) => `
+        <div class="song-card">
+          <div class="song-thumb">#${idx + 1}</div>
+          <div class="song-info">
+            <div class="song-title">${escapeHtml(item.title)}</div>
+            <div class="song-meta">
+              <span class="tag ${item.db === 'youtube' ? 'tag-yt' : ''}">${escapeHtml(item.db || 'song')}</span>
+              <span>${escapeHtml(item.artist || '')}</span>
+            </div>
+          </div>
+          <div class="song-actions">
+            <button class="icon-action top-btn" onclick="promoteQueue(${idx})">↑</button>
+            <button class="icon-action" onclick="removeQueue(${idx})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function promoteQueue(idx) {
+      if (idx <= 0) return;
+      const [item] = state.queue.splice(idx, 1);
+      state.queue.unshift(item);
+      renderQueueList();
+      updateConnUi();
+      sendKtvCmd("top", { id: item.id });
+      showToast("Dipindah ke urutan teratas: " + item.title);
+    }
+
+    function removeQueue(idx) {
+      const [removed] = state.queue.splice(idx, 1);
+      renderQueueList();
+      updateConnUi();
+      if (removed) sendKtvCmd("delete", { id: removed.id });
+    }
+
+    function queueSong(id, toTop) {
+      const song = state.songs.find(s => String(s.id) === String(id));
+      if (!song) return;
+      if (toTop) {
+        state.queue.unshift({ ...song });
+        showToast("Prioritas Atas: " + song.title);
+      } else {
+        state.queue.push({ ...song });
+        showToast("Masuk Antrean: " + song.title);
+      }
+      updateConnUi();
+      sendKtvCmd(toTop ? "top" : "add", { id: song.id, title: song.title, db: song.db });
+    }
+
+    /* YOUTUBE SEARCH (NEWPIPE BRIDGE + PUBLIC FALLBACK) */
+    function setYtPreset(query, btn) {
+      document.querySelectorAll("#viewYoutube .sub-tab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("ytSearchInput").value = query;
+      searchYouTube();
+    }
+
+    async function searchYouTube() {
+      const rawInput = (document.getElementById("ytSearchInput").value || "").trim();
+      if (!rawInput) return;
+
+      const statusEl = document.getElementById("ytStatusText");
+      const container = document.getElementById("ytResultsContainer");
+      statusEl.textContent = "Mencari '" + rawInput + "'...";
+      container.innerHTML = '<div class="log-box">Memuat hasil YouTube...</div>';
+
+      // Direct YouTube URL support
+      const ytIdMatch = rawInput.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      if (ytIdMatch) {
+        const vid = ytIdMatch[1];
+        state.ytResults = [{
+          videoId: vid,
+          title: "YouTube Video (" + vid + ")",
+          author: "Direct URL",
+          duration: "LIVE/YT",
+          thumb: "https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg"
+        }];
+        statusEl.textContent = "Tautan YouTube terdeteksi siap kirim ke STB.";
+        renderYtResults();
+        return;
+      }
+
+      // 1. Try local STB NewPipe Bridge first
+      const localUrls = [
+        `http://${state.ip}:${state.port}/api/youtube/search?q=${encodeURIComponent(rawInput)}`,
+        `http://${state.ip}:${state.port}/youtube/search?q=${encodeURIComponent(rawInput)}`
+      ];
+
+      for (const url of localUrls) {
+        try {
+          const res = await fetchWithTimeout(url, 2200);
+          if (res.ok) {
+            const data = await res.json();
+            const items = data.items || data.results || data.data || [];
+            if (Array.isArray(items) && items.length > 0) {
+              state.ytResults = items.map(it => ({
+                videoId: it.videoId || it.id || "",
+                title: it.title || it.name || "Untitled",
+                author: it.author || it.uploaderName || "YouTube",
+                duration: it.duration || "",
+                thumb: it.thumbnail || it.thumbnailUrl || ""
+              }));
+              statusEl.textContent = "Sumber: NewPipe Bridge STB (" + state.ytResults.length + " hasil)";
+              renderYtResults();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. Fallback to public Piped/Invidious search APIs
+      const fallbackApis = [
+        `https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(rawInput)}&filter=videos`,
+        `https://inv.nadeko.net/api/v1/search?q=${encodeURIComponent(rawInput)}&type=video`
+      ];
+
+      for (const apiUrl of fallbackApis) {
+        try {
+          const res = await fetchWithTimeout(apiUrl, 4500);
+          if (res.ok) {
+            const data = await res.json();
+            const list = Array.isArray(data) ? data : (data.items || []);
+            if (list.length > 0) {
+              state.ytResults = list.slice(0, 15).map(it => {
+                const vid = it.videoId || (it.url ? it.url.split("v=")[1] : "");
+                return {
+                  videoId: vid,
+                  title: it.title || "YouTube Video",
+                  author: it.author || it.uploaderName || "YouTube",
+                  duration: formatDuration(it.duration || it.lengthSeconds),
+                  thumb: it.thumbnail || (vid ? `https://i.ytimg.com/vi/${vid}/mqdefault.jpg` : "")
+                };
+              }).filter(x => x.videoId);
+              statusEl.textContent = "Sumber: YouTube Search API (" + state.ytResults.length + " hasil)";
+              renderYtResults();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      statusEl.textContent = "Gagal menjangkau server YouTube. Cek koneksi internet/Wi-Fi.";
+      container.innerHTML = '<div class="log-box">Tidak dapat memuat hasil pencarian YouTube saat ini.</div>';
+    }
+
+    function renderYtResults() {
+      const container = document.getElementById("ytResultsContainer");
+      container.innerHTML = state.ytResults.map((v, idx) => `
+        <div class="song-card">
+          <div class="song-thumb">
+            ${v.thumb ? `<img src="${escapeHtml(v.thumb)}" alt="" />` : "YT"}
+          </div>
+          <div class="song-info">
+            <div class="song-title">${escapeHtml(v.title)}</div>
+            <div class="song-meta">
+              <span class="tag tag-yt">YouTube ${v.duration ? "• " + escapeHtml(v.duration) : ""}</span>
+              <span>${escapeHtml(v.author)}</span>
+            </div>
+          </div>
+          <div class="song-actions">
+            <button class="icon-action top-btn" title="Putar Prioritas" onclick="queueYt(${idx}, true)">↑</button>
+            <button class="icon-action" title="Tambah Antrean" onclick="queueYt(${idx}, false)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function queueYt(idx, toTop) {
+      const item = state.ytResults[idx];
+      if (!item) return;
+      const ytUrl = "https://www.youtube.com/watch?v=" + item.videoId;
+      const entry = {
+        id: item.videoId,
+        title: item.title,
+        artist: item.author,
+        db: "youtube",
+        url: ytUrl
+      };
+      if (toTop) {
+        state.queue.unshift(entry);
+        showToast("YT Prioritas Atas: " + item.title);
+      } else {
+        state.queue.push(entry);
+        showToast("YT Masuk Antrean: " + item.title);
+      }
+      updateConnUi();
+      sendKtvCmd(toTop ? "youtube_top" : "youtube_add", {
+        videoId: item.videoId,
+        url: ytUrl,
+        title: item.title
+      });
+    }
+
+    /* STB SYNC & COMMANDS */
+    async function syncFromStb(manual) {
+      const endpoints = [
+        `http://${state.ip}:${state.port}/api/status?mac=${encodeURIComponent(state.mac)}&code=${encodeURIComponent(state.code)}`,
+        `http://${state.ip}:${state.port}/status`,
+        `http://${state.ip}:${state.port}/api/nowplaying`
+      ];
+
+      let gotStatus = false;
+      for (const url of endpoints) {
+        try {
+          const res = await fetchWithTimeout(url, 2200);
+          if (res.ok) {
+            const data = await res.json();
+            gotStatus = true;
+            state.connected = true;
+            if (data.nowPlaying || data.current || data.song) {
+              const np = data.nowPlaying || data.current || data.song;
+              state.nowPlaying.title = np.title || np.name || state.nowPlaying.title;
+              state.nowPlaying.artist = np.artist || np.singer || state.nowPlaying.artist;
+            }
+            if (typeof data.vocals === "boolean") state.vocals = data.vocals;
+            if (typeof data.paused === "boolean") state.paused = data.paused;
+            if (typeof data.volume === "number") {
+              state.volume = data.volume;
+              document.getElementById("volSlider").value = state.volume;
+              document.getElementById("volValue").textContent = state.volume + "%";
+            }
+            if (Array.isArray(data.queue)) state.queue = data.queue;
+            break;
+          }
+        } catch (e) {}
+      }
+
+      // Sync song & mysong tables if endpoint responds
+      const dbEndpoints = [
+        `http://${state.ip}:${state.port}/api/songs?mac=${encodeURIComponent(state.mac)}`,
+        `http://${state.ip}:${state.port}/songs.json`
+      ];
+      for (const url of dbEndpoints) {
+        try {
+          const res = await fetchWithTimeout(url, 2500);
+          if (res.ok) {
+            const list = await res.json();
+            const arr = Array.isArray(list) ? list : (list.songs || list.data || []);
+            if (arr.length > 0) {
+              state.songs = arr.map((s, i) => ({
+                id: s.id || String(88880000 + i),
+                title: s.title || s.name || "Unknown",
+                artist: s.artist || s.singer || "Unknown",
+                lang: s.lang || "Mandarin",
+                db: s.db || s.table || "song"
+              }));
+            }
+            break;
+          }
+        } catch (e) {}
+      }
+
+      document.getElementById("npTitle").textContent = "▶ " + state.nowPlaying.title;
+      document.getElementById("npArtist").textContent =
+        state.nowPlaying.artist + (gotStatus ? " • Terhubung ke STB" : " • Lokal Mode");
+      updateConnUi();
+      renderSongList();
+
+      if (manual) {
+        showToast(gotStatus ? "Sync STB berhasil!" : "STB belum merespons di " + state.ip + ":" + state.port);
+      }
+    }
+
+    async function sendKtvCmd(action, payload = {}) {
+      const body = {
+        action,
+        mac: state.mac,
+        code: state.code,
+        ...payload
+      };
+      const urls = [
+        `http://${state.ip}:${state.port}/api/control`,
+        `http://${state.ip}:${state.port}/control?cmd=${encodeURIComponent(action)}&mac=${encodeURIComponent(state.mac)}`
+      ];
+      for (const url of urls) {
+        try {
+          await fetchWithTimeout(url, 1500, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          break;
+        } catch (e) {}
+      }
+    }
+
+    function toggleVocals() {
+      state.vocals = !state.vocals;
+      document.getElementById("btnVocals").classList.toggle("active", state.vocals);
+      sendKtvCmd("vocals", { enabled: state.vocals });
+      showToast("Vocals: " + (state.vocals ? "ON" : "OFF"));
+    }
+
+    function togglePause() {
+      state.paused = !state.paused;
+      document.getElementById("btnPause").classList.toggle("active", state.paused);
+      document.getElementById("lblPause").textContent = state.paused ? "Play" : "Pause";
+      sendKtvCmd(state.paused ? "pause" : "play");
+      showToast(state.paused ? "Playback dijeda" : "Playback dilanjutkan");
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      document.getElementById("btnMute").classList.toggle("active", state.muted);
+      sendKtvCmd("mute", { muted: state.muted });
+      showToast(state.muted ? "Audio Mute" : "Audio Unmute");
+    }
+
+    function changeVolume(val) {
+      state.volume = Number(val);
+      document.getElementById("volValue").textContent = state.volume + "%";
+      sendKtvCmd("volume", { volume: state.volume });
+    }
+
+    /* QR & IP MODAL */
+    function openConnectModal() {
+      document.getElementById("connectModal").classList.add("open");
+    }
+
+    function closeConnectModal() {
+      stopQrCamera();
+      document.getElementById("connectModal").classList.remove("open");
+    }
+
+    function switchConnectTab(tab) {
+      const isQr = tab === "qr";
+      document.getElementById("tabQrBtn").classList.toggle("active", isQr);
+      document.getElementById("tabIpBtn").classList.toggle("active", !isQr);
+      document.getElementById("paneQr").classList.toggle("hidden", !isQr);
+      document.getElementById("paneIp").classList.toggle("hidden", isQr);
+      if (!isQr) stopQrCamera();
+    }
+
+    async function startQrCamera() {
+      const logBox = document.getElementById("connLogBox");
+      const video = document.getElementById("qrVideo");
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" }
+        });
+        video.srcObject = qrStream;
+        await video.play();
+        logBox.textContent = "Kamera aktif. Arahkan ke QR code di layar KTV...";
+
+        if ("BarcodeDetector" in window) {
+          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+          qrScanTimer = setInterval(async () => {
+            try {
+              const codes = await detector.detect(video);
+              if (codes && codes.length > 0) {
+                const rawVal = codes[0].rawValue;
+                document.getElementById("qrTextInput").value = rawVal;
+                stopQrCamera();
+                applyQrLink();
+              }
+            } catch (err) {}
+          }, 500);
+        } else {
+          logBox.textContent = "Kamera aktif. Jika deteksi otomatis tidak didukung browser ini, tempel teks QR di kolom bawah.";
+        }
+      } catch (e) {
+        logBox.textContent = "Izin kamera ditolak/tidak tersedia: " + e.message;
+      }
+    }
+
+    function stopQrCamera() {
+      clearInterval(qrScanTimer);
+      if (qrStream) {
+        qrStream.getTracks().forEach(t => t.stop());
+        qrStream = null;
+      }
+    }
+
+    function applyQrLink() {
+      const raw = (document.getElementById("qrTextInput").value || "").trim();
+      const logBox = document.getElementById("connLogBox");
+      try {
+        const url = new URL(raw.startsWith("http") ? raw : "https://" + raw);
+        const ip = url.searchParams.get("ip");
+        const mac = url.searchParams.get("mac");
+        const code = url.searchParams.get("code");
+        const port = url.searchParams.get("port");
+
+        if (ip) state.ip = ip;
+        if (mac) state.mac = mac;
+        if (code) state.code = code;
+        if (port) state.port = port;
+
+        document.getElementById("ipOnlyInput").value = state.ip;
+        document.getElementById("portOnlyInput").value = state.port;
+        saveConfig();
+        updateConnUi();
+        logBox.textContent = `QR terbaca! IP: ${state.ip} | MAC: ${state.mac} | Code: ${state.code}`;
+        syncFromStb(true);
+        closeConnectModal();
+      } catch (e) {
+        logBox.textContent = "Format URL QR tidak valid.";
+      }
+    }
+
+    function connectByIp() {
+      const ip = (document.getElementById("ipOnlyInput").value || "").trim();
+      const port = (document.getElementById("portOnlyInput").value || "8080").trim();
+      if (!ip) return;
+      state.ip = ip;
+      state.port = port;
+      saveConfig();
+      updateConnUi();
+      document.getElementById("connLogBox").textContent = `Menghubungkan ke ${ip}:${port}...`;
+      syncFromStb(true);
+      closeConnectModal();
+    }
+
+    async function autoScanPorts() {
+      const ip = (document.getElementById("ipOnlyInput").value || "").trim();
+      const logBox = document.getElementById("connLogBox");
+      if (!ip) return;
+      const ports = ["8080", "8000", "8888", "80", "9000", "10080"];
+      logBox.textContent = `Memindai port aktif pada ${ip}...`;
+
+      for (const p of ports) {
+        try {
+          await fetchWithTimeout(`http://${ip}:${p}/`, 1200, { mode: "no-cors" });
+          document.getElementById("portOnlyInput").value = p;
+          state.ip = ip;
+          state.port = p;
+          saveConfig();
+          updateConnUi();
+          logBox.textContent = `Port terbuka ditemukan: ${ip}:${p}`;
+          showToast(`Port ditemukan: ${p}`);
+          return;
+        } catch (e) {}
+      }
+      logBox.textContent = `Tidak ada port HTTP merespons di ${ip}. Pastikan HP satu Wi-Fi dengan STB.`;
+    }
+
+    function fetchWithTimeout(url, ms, opts = {}) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      return fetch(url, { ...opts, signal: controller.signal }).finally(() => clearTimeout(timer));
+    }
+
+    function formatDuration(sec) {
+      if (!sec || isNaN(sec)) return "";
+      const m = Math.floor(sec / 60);
+      const s = String(sec % 60).padStart(2, "0");
+      return m + ":" + s;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadSavedConfig();
+    setInterval(() => syncFromStb(false), 8000);
+  </script>
+</body>
+</html>
