@@ -3,6 +3,8 @@ package id.prosolutionbatam.iplayktvremote;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Base64;
+import android.util.TypedValue;
+import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -12,7 +14,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
@@ -31,24 +34,38 @@ import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
     private WebView webView;
+    private TextView nativeBanner;
     private NativeWsBridge wsBridge;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        FrameLayout root = new FrameLayout(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
-        root.setBackgroundColor(Color.parseColor("#0f0d1a"));
+        root.setBackgroundColor(Color.parseColor("#161326"));
         root.setFitsSystemWindows(true);
 
-        webView = new WebView(this);
-        webView.setLayoutParams(new FrameLayout.LayoutParams(
+        nativeBanner = new TextView(this);
+        nativeBanner.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.setBackgroundColor(Color.parseColor("#0f0d1a"));
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        nativeBanner.setBackgroundColor(Color.parseColor("#312e81"));
+        nativeBanner.setTextColor(Color.WHITE);
+        nativeBanner.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        nativeBanner.setPadding(24, 18, 24, 18);
+        nativeBanner.setText("Memuat antarmuka iPLAY...");
+        root.addView(nativeBanner);
+
+        webView = new WebView(this);
+        webView.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1.0f));
+        webView.setBackgroundColor(Color.parseColor("#161326"));
         root.addView(webView);
         setContentView(root);
 
@@ -66,12 +83,14 @@ public class MainActivity extends AppCompatActivity {
         wsBridge = new NativeWsBridge(webView);
         webView.addJavascriptInterface(new NativeHttpBridge(), "NativeHttp");
         webView.addJavascriptInterface(wsBridge, "NativeWs");
+        webView.addJavascriptInterface(new NativeUiBridge(), "NativeUi");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request != null && request.isForMainFrame()) {
-                    showDiagnosticError("Gagal memuat halaman: " + error.getDescription());
+                    nativeBanner.setBackgroundColor(Color.parseColor("#991b1b"));
+                    nativeBanner.setText("WebView Error: " + error.getDescription());
                 }
             }
         });
@@ -83,46 +102,37 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        webView.onResume();
-        webView.resumeTimers();
-
-        if (assetExists("index.html")) {
+        int assetSize = getAssetByteSize("index.html");
+        if (assetSize > 1500) {
+            nativeBanner.setText("iPLAY Ready (" + assetSize + " bytes) - Menjalankan UI...");
             webView.loadUrl("file:///android_asset/index.html");
-        } else if (assetExists("www/index.html")) {
-            webView.loadUrl("file:///android_asset/www/index.html");
         } else {
             String files = "kosong";
             try {
                 String[] list = getAssets().list("");
                 if (list != null) files = Arrays.toString(list);
             } catch (Exception ignored) {}
-            showDiagnosticError("File index.html tidak ditemukan di app/src/main/assets/.\nIsi folder assets saat ini: " + files);
+            nativeBanner.setBackgroundColor(Color.parseColor("#991b1b"));
+            nativeBanner.setText("ERROR: index.html berukuran " + assetSize + " bytes (terpotong/hilang). Folder assets: " + files);
         }
     }
 
-    private boolean assetExists(String path) {
-        try (InputStream is = getAssets().open(path)) {
-            return true;
+    private int getAssetByteSize(String path) {
+        try (InputStream is = getAssets().open(path);
+             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[1024];
+            int n;
+            while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+            return bos.size();
         } catch (Exception e) {
-            return false;
+            return -1;
         }
     }
 
-    private void showDiagnosticError(String msg) {
-        String html = "<html><body style='background:#0f0d1a;color:#fff;font-family:sans-serif;padding:24px;'>" +
-                "<h2 style='color:#f87171;'>Diagnostik Tampilan APK</h2>" +
-                "<p style='line-height:1.5;font-size:14px;'>" + msg.replace("\n", "<br>") + "</p>" +
-                "<p style='color:#a6a1c0;font-size:12px;'>Pastikan file HTML tersimpan di <b>app/src/main/assets/index.html</b> pada repository GitHub.</p>" +
-                "</body></html>";
-        webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (webView != null) {
-            webView.onResume();
-            webView.resumeTimers();
+    public class NativeUiBridge {
+        @JavascriptInterface
+        public void hideBanner() {
+            runOnUiThread(() -> nativeBanner.setVisibility(View.GONE));
         }
     }
 
@@ -170,9 +180,7 @@ public class MainActivity extends AppCompatActivity {
                 if (is != null) {
                     try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
                         String line;
-                        while ((line = br.readLine()) != null) {
-                            sb.append(line);
-                        }
+                        while ((line = br.readLine()) != null) sb.append(line);
                     }
                 }
 
@@ -241,9 +249,7 @@ public class MainActivity extends AppCompatActivity {
                         int prev3 = 0, prev2 = 0, prev1 = 0, cur;
                         while ((cur = rawIn.read()) != -1) {
                             headerBuf.write(cur);
-                            if (prev3 == '\r' && prev2 == '\n' && prev1 == '\r' && cur == '\n') {
-                                break;
-                            }
+                            if (prev3 == '\r' && prev2 == '\n' && prev1 == '\r' && cur == '\n') break;
                             prev3 = prev2;
                             prev2 = prev1;
                             prev1 = cur;
@@ -251,7 +257,7 @@ public class MainActivity extends AppCompatActivity {
 
                         String headerStr = headerBuf.toString("UTF-8");
                         if (!headerStr.contains("101")) {
-                            notifyState(false, "WS handshake gagal: " + headerStr.split("\r\n")[0]);
+                            notifyState(false, "WS gagal: " + headerStr.split("\r\n")[0]);
                             s.close();
                             Thread.sleep(4000);
                             continue;
@@ -270,11 +276,8 @@ public class MainActivity extends AppCompatActivity {
                             int b1 = dis.readUnsignedByte();
                             boolean masked = (b1 & 0x80) != 0;
                             long len = b1 & 0x7F;
-                            if (len == 126) {
-                                len = dis.readUnsignedShort();
-                            } else if (len == 127) {
-                                len = dis.readLong();
-                            }
+                            if (len == 126) len = dis.readUnsignedShort();
+                            else if (len == 127) len = dis.readLong();
 
                             byte[] mask = new byte[4];
                             if (masked) dis.readFully(mask);
@@ -282,16 +285,12 @@ public class MainActivity extends AppCompatActivity {
                             byte[] payload = new byte[(int) len];
                             dis.readFully(payload);
                             if (masked) {
-                                for (int i = 0; i < payload.length; i++) {
-                                    payload[i] ^= mask[i % 4];
-                                }
+                                for (int i = 0; i < payload.length; i++) payload[i] ^= mask[i % 4];
                             }
 
-                            if (opcode == 0x8) {
-                                break;
-                            } else if (opcode == 0x9) {
-                                sendFrame(0x8A, payload);
-                            } else if (opcode == 0x1 || opcode == 0x0) {
+                            if (opcode == 0x8) break;
+                            else if (opcode == 0x9) sendFrame(0x8A, payload);
+                            else if (opcode == 0x1 || opcode == 0x0) {
                                 msgBuf.write(payload);
                                 if (fin) {
                                     String text = msgBuf.toString("UTF-8");
@@ -304,10 +303,7 @@ public class MainActivity extends AppCompatActivity {
                         notifyState(false, "WS putus: " + (e.getMessage() != null ? e.getMessage() : "error"));
                     }
 
-                    try {
-                        if (socket != null) socket.close();
-                    } catch (Exception ignored) {}
-
+                    try { if (socket != null) socket.close(); } catch (Exception ignored) {}
                     if (running) {
                         try { Thread.sleep(4000); } catch (InterruptedException ignored) {}
                     }
@@ -318,9 +314,7 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void send(String text) {
             new Thread(() -> {
-                try {
-                    sendFrame(0x81, text.getBytes(StandardCharsets.UTF_8));
-                } catch (Exception ignored) {}
+                try { sendFrame(0x81, text.getBytes(StandardCharsets.UTF_8)); } catch (Exception ignored) {}
             }).start();
         }
 
@@ -340,14 +334,10 @@ public class MainActivity extends AppCompatActivity {
                 frame.write(len & 0xFF);
             } else {
                 frame.write(0x80 | 127);
-                for (int i = 7; i >= 0; i--) {
-                    frame.write((int) (((long) len >> (8 * i)) & 0xFF));
-                }
+                for (int i = 7; i >= 0; i--) frame.write((int) (((long) len >> (8 * i)) & 0xFF));
             }
             frame.write(mask);
-            for (int i = 0; i < data.length; i++) {
-                frame.write(data[i] ^ mask[i % 4]);
-            }
+            for (int i = 0; i < data.length; i++) frame.write(data[i] ^ mask[i % 4]);
             outStream.write(frame.toByteArray());
             outStream.flush();
         }
@@ -355,9 +345,7 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void close() {
             running = false;
-            try {
-                if (socket != null) socket.close();
-            } catch (Exception ignored) {}
+            try { if (socket != null) socket.close(); } catch (Exception ignored) {}
             socket = null;
             outStream = null;
         }
