@@ -75,7 +75,7 @@ body{background:#121020;color:#fff;padding:12px 12px 164px;min-height:100vh}
   </div>
 </div>
 <div class="hero" onclick="openCat('songs')">
-  <small>Y-OS KTV • DIRECT LAN</small>
+  <small id="sidBadge">Y-OS KTV • SESSION: MENUNGGU WS...</small>
   <h1>Database &amp; Remote STB</h1>
   <p id="heroSt">Menghubungkan ke STB...</p>
 </div>
@@ -85,7 +85,7 @@ body{background:#121020;color:#fff;padding:12px 12px 164px;min-height:100vh}
   <div class="tile c3" onclick="openCat('mysong')"><h3>MySong</h3><p>Lagu Custom 99xxxx</p></div>
   <div class="tile c4" onclick="openCat('charts')"><h3>Top Hits</h3><p>Katalog Populer</p></div>
   <div class="tile c5" onclick="openQueue()"><h3>Queue List</h3><p id="qCnt">0 antrean</p></div>
-  <div class="tile c6" onclick="openYt()"><h3>YouTube</h3><p>NewPipe Search</p></div>
+  <div class="tile c6" onclick="openYt()"><h3>YouTube</h3><p>Direct Search</p></div>
 </div>
 <div class="bar" onclick="openConn()">
   <div><h4>Pengaturan IP STB &amp; Log API</h4><span id="tgtTxt">HTTP :8080 • WS :8081</span></div>
@@ -120,19 +120,24 @@ body{background:#121020;color:#fff;padding:12px 12px 164px;min-height:100vh}
 </div>
 <script>
 if(window.NativeUi&&window.NativeUi.hideBanner)window.NativeUi.hideBanner();
-const SID="a83a6a04d7d00429";
-let S={ip:localStorage.getItem("stb_ip")||"192.168.1.106",http:false,ws:false,voc:false,play:true,mute:false,vol:60,mic:50,echo:50,tone:0,played:[],queue:[],songs:[],singers:[],q:"",page:1,rNext:localStorage.getItem("r_next")||"",rRep:localStorage.getItem("r_rep")||"",logs:[]};
+let S={ip:localStorage.getItem("stb_ip")||"192.168.1.106",sid:"",http:false,ws:false,voc:false,play:true,mute:false,vol:60,mic:50,echo:50,tone:0,played:[],queue:[],songs:[],singers:[],q:"",page:1,rNext:localStorage.getItem("r_next")||"",rRep:localStorage.getItem("r_rep")||"",logs:[]};
 let mType="";
-function log(t){S.logs.unshift("["+new Date().toLocaleTimeString()+"] "+t);if(S.logs.length>70)S.logs.pop();const b=document.getElementById("logBox");if(b)b.textContent=S.logs.join("\n");}
+function log(t){S.logs.unshift("["+new Date().toLocaleTimeString()+"] "+t);if(S.logs.length>90)S.logs.pop();const b=document.getElementById("logBox");if(b)b.textContent=S.logs.join("\n");}
 function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2200);}
-function updDots(){document.getElementById("dHttp").className="dot "+(S.http?"on":"");document.getElementById("dWs").className="dot "+(S.ws?"on":"");document.getElementById("ipTxt").textContent=S.ip;document.getElementById("tgtTxt").textContent=`HTTP ${S.ip}:8080 (${S.http?"OK":"OFF"}) • WS :8081 (${S.ws?"OK":"OFF"})`;}
+function updDots(){
+  document.getElementById("dHttp").className="dot "+(S.http?"on":"");
+  document.getElementById("dWs").className="dot "+(S.ws?"on":"");
+  document.getElementById("ipTxt").textContent=S.ip;
+  document.getElementById("tgtTxt").textContent=`HTTP ${S.ip}:8080 (${S.http?"OK":"OFF"}) • WS :8081 (${S.ws?"OK":"OFF"})`;
+  document.getElementById("sidBadge").textContent=`Y-OS KTV • SESSION: ${S.sid||"MENUNGGU WS..."}`;
+}
 async function api(m,path,body,quiet){
   const url=`http://${S.ip}:8080${path}`,bs=body?JSON.stringify(body):"";
   if(!quiet)log(`${m} ${path} ${bs}`);
   if(window.NativeHttp){
     try{
       const r=JSON.parse(window.NativeHttp.request(m,url,bs));
-      if(!quiet)log(`RES(${r.status}): ${String(r.body).slice(0,160)}`);
+      if(!quiet)log(`RES(${r.status}): ${String(r.body).slice(0,180)}`);
       if(r.ok&&r.body){S.http=true;updDots();return JSON.parse(r.body);}
     }catch(e){if(!quiet)log("ERR:"+e.message);}
     if(!quiet){S.http=false;updDots();}
@@ -140,9 +145,17 @@ async function api(m,path,body,quiet){
   }
   return null;
 }
-window.onNativeWsState=function(ok,info){S.ws=!!ok;log(info);updDots();};
+window.onNativeWsState=function(ok,info){S.ws=!!ok;if(!ok)S.sid="";log(info);updDots();};
 window.onNativeWsMessage=function(raw){
-  log("WS RX("+raw.length+"B): "+raw.slice(0,180));
+  log("WS RX("+raw.length+"B): "+raw.slice(0,220));
+  const hexMatch=raw.match(/[0-9a-f]{16}/i);
+  if(hexMatch&&!S.sid){
+    S.sid=hexMatch[0];
+    updDots();
+    log("CAPTURED WS SESSION ID: "+S.sid);
+    if(["songs","mysong","charts"].includes(mType)&&S.songs.length===0)searchSongs(S.q,1);
+    if(mType==="artists"&&S.singers.length===0)searchSingers(S.q);
+  }
   try{
     const j=JSON.parse(raw),fs=[],fa=[];
     walk(j,fs,fa,0);
@@ -155,7 +168,7 @@ window.onNativeWsMessage=function(raw){
   }catch(e){}
 };
 function walk(n,fs,fa,d){
-  if(!n||typeof n!=="object"||d>6)return;
+  if(!n||typeof n!=="object"||d>7)return;
   if(Array.isArray(n)){
     if(n.length&&typeof n[0]==="object"&&n[0]){
       if("songId" in n[0]||"songName" in n[0]||("annotation" in n[0]&&"singers" in n[0])){n.forEach(x=>fs.push(x));return;}
@@ -190,15 +203,15 @@ async function syncStb(man){
 async function addSong(id,t,top){
   const sid=String(id);
   if(top){
-    for(const c of [{p:"/Api/VodList/TopTask",b:{source:"TopSong"+SID,ids:[sid]}},{p:"/Api/VodList/AddTask",b:{source:"AddSong"+SID,ids:[sid],forceTop:true}}]){
+    for(const c of [{p:"/Api/VodList/TopTask",b:{source:"TopSong"+S.sid,ids:[sid]}},{p:"/Api/VodList/AddTask",b:{source:"AddSong"+S.sid,ids:[sid],forceTop:true}}]){
       const r=await api("POST",c.p,c.b,false);if(r&&r.return_code===1){toast("⚡ Prioritas: "+t);setTimeout(()=>syncStb(false),400);return;}
     }
   }
-  const r=await api("POST","/Api/VodList/AddTask",{source:"AddSong"+SID,ids:[sid]},false);
+  const r=await api("POST","/Api/VodList/AddTask",{source:"AddSong"+S.sid,ids:[sid]},false);
   if(r&&r.return_code===1){toast("+ Antrean: "+t);setTimeout(()=>syncStb(false),400);}
 }
 async function delSong(id){
-  const r=await api("POST","/Api/VodList/DeleteTask",{source:"DelSong"+SID,ids:[String(id)]},false);
+  const r=await api("POST","/Api/VodList/DeleteTask",{source:"DelSong"+S.sid,ids:[String(id)]},false);
   if(r&&r.return_code===1){toast("Dihapus");setTimeout(()=>syncStb(false),400);}
 }
 async function togVoc(){S.voc=!S.voc;document.getElementById("bVoc").classList.toggle("on",S.voc);const r=await api("POST","/Api/Player/SetStatus",{originalState:S.voc},false);if(r&&r.return_code===1)toast(S.voc?"Vokal ON":"Musik Only");}
@@ -206,13 +219,13 @@ async function togPlay(){S.play=!S.play;document.getElementById("bPlay").classLi
 async function setVol(v){S.vol=Number(v);await api("POST","/Api/Player/SetStatus",{volume:S.vol},false);}
 async function togMute(){S.mute=!S.mute;document.getElementById("bMute").classList.toggle("on",S.mute);await api("POST","/Api/Player/SetStatus",{muteState:S.mute,volume:S.mute?0:S.vol},false);}
 async function doNext(){
-  const list=[{p:"/Api/VodList/Next",b:{source:"Next"+SID}},{p:"/Api/VodList/NextSong",b:{source:"Next"+SID}},{p:"/Api/VodList/CutSong",b:{source:"Cut"+SID}},{p:"/Api/Player/Next",b:{}},{p:"/Api/Player/CutSong",b:{}},{p:"/Api/Player/SetStatus",b:{cutState:true}},{p:"/Api/Player/SetStatus",b:{nextState:true}}];
+  const list=[{p:"/Api/VodList/Next",b:{source:"Next"+S.sid}},{p:"/Api/VodList/NextSong",b:{source:"Next"+S.sid}},{p:"/Api/VodList/CutSong",b:{source:"Cut"+S.sid}},{p:"/Api/Player/Next",b:{}},{p:"/Api/Player/CutSong",b:{}},{p:"/Api/Player/Cut",b:{}},{p:"/Api/Player/SetStatus",b:{cutState:true}},{p:"/Api/Player/SetStatus",b:{nextState:true}}];
   if(S.rNext){const s=JSON.parse(S.rNext),r=await api("POST",s.p,s.b,false);if(r&&r.return_code===1){toast("⏭ Next");setTimeout(()=>syncStb(false),500);return;}}
   for(const c of list){const r=await api("POST",c.p,c.b,false);if(r&&r.return_code===1){S.rNext=JSON.stringify(c);localStorage.setItem("r_next",S.rNext);toast("⏭ Next OK");setTimeout(()=>syncStb(false),500);return;}}
   toast("Cek Log API untuk Next");
 }
 async function doReplay(){
-  const list=[{p:"/Api/Player/Replay",b:{}},{p:"/Api/Player/Restart",b:{}},{p:"/Api/VodList/Replay",b:{source:"Replay"+SID}},{p:"/Api/Player/SetStatus",b:{replayState:true}},{p:"/Api/Player/SetStatus",b:{isReplay:true}}];
+  const list=[{p:"/Api/Player/Replay",b:{}},{p:"/Api/Player/RePlay",b:{}},{p:"/Api/Player/Restart",b:{}},{p:"/Api/VodList/Replay",b:{source:"Replay"+S.sid}},{p:"/Api/VodList/RePlay",b:{source:"Replay"+S.sid}},{p:"/Api/Player/SetStatus",b:{replayState:true}},{p:"/Api/Player/SetStatus",b:{rePlayState:true}}];
   if(S.rRep){const s=JSON.parse(S.rRep),r=await api("POST",s.p,s.b,false);if(r&&r.return_code===1){toast("🔁 Replay");return;}}
   for(const c of list){const r=await api("POST",c.p,c.b,false);if(r&&r.return_code===1){S.rRep=JSON.stringify(c);localStorage.setItem("r_rep",S.rRep);toast("🔁 Replay OK");return;}}
   toast("Cek Log API untuk Replay");
@@ -220,25 +233,25 @@ async function doReplay(){
 async function searchSongs(q,pg){
   S.q=q;S.page=pg||1;if(S.page===1)S.songs=[];
   if(!S.ws)connWs();
-  const r=await api("POST","/Api/Song/SearchSong",{sort:0,source:"SongsBySearch"+SID,itemCount:0,pageIndex:S.page,pageCapacity:30,getTotal:false,getKeyBoardStatus:true,keyboardType:0,keyBoardContent:q},false);
+  const r=await api("POST","/Api/Song/SearchSong",{sort:0,source:"SongsBySearch"+S.sid,itemCount:0,pageIndex:S.page,pageCapacity:30,getTotal:false,getKeyBoardStatus:true,keyboardType:0,keyBoardContent:q},false);
   if(r&&r.data){const fs=[];walk(r.data,fs,[],0);if(fs.length){S.songs=fs;renderSongs();return;}}
-  setTimeout(()=>{if(S.songs.length===0&&q==="")searchSongs("a",1);else renderSongs();},900);
+  setTimeout(()=>{if(S.songs.length===0&&q==="")searchSongs("a",1);else renderSongs();},1000);
 }
 async function searchSingers(q){
-  S.singers=[];if(!S.ws)connWs();
-  const r=await api("POST","/Api/Song/SearchSinger",{sort:0,source:"ArtistBySearch"+SID,itemCount:0,pageIndex:1,pageCapacity:30,getTotal:false,getKeyBoardStatus:true,keyboardType:0,keyBoardContent:q,sortIndex:-1,areaIndex:-1},false);
+  S.q=q;S.singers=[];if(!S.ws)connWs();
+  const r=await api("POST","/Api/Song/SearchSinger",{sort:0,source:"ArtistBySearch"+S.sid,itemCount:0,pageIndex:1,pageCapacity:30,getTotal:false,getKeyBoardStatus:true,keyboardType:0,keyBoardContent:q,sortIndex:-1,areaIndex:-1},false);
   if(r&&r.data){const fa=[];walk(r.data,[],fa,0);if(fa.length){S.singers=fa;renderSingers();return;}}
-  setTimeout(()=>{if(S.singers.length===0&&q==="")searchSingers("a");else renderSingers();},900);
+  setTimeout(()=>{if(S.singers.length===0&&q==="")searchSingers("a");else renderSingers();},1000);
 }
 async function bySinger(id,nm){
   mType="sSongs";S.songs=[];S.page=1;document.getElementById("mTitle").textContent=nm;
   document.getElementById("mBody").innerHTML=`<div id="rWrap" class="list"><p style="text-align:center;color:#9ca3af;padding:20px">Memuat lagu ${nm}...</p></div>`;
-  await api("POST","/Api/Song/SearchSongBySinger",{sort:0,source:"SongsByArtist"+SID,pageIndex:1,pageCapacity:40,getTotal:false,getKeyBoardStatus:true,keyboardType:0,keyBoardContent:"",singerId:String(id)},false);
+  await api("POST","/Api/Song/SearchSongBySinger",{sort:0,source:"SongsByArtist"+S.sid,pageIndex:1,pageCapacity:40,getTotal:false,getKeyBoardStatus:true,keyboardType:0,keyBoardContent:"",singerId:String(id)},false);
 }
 function renderSongs(){
   const w=document.getElementById("rWrap");if(!w)return;
   let l=S.songs;if(mType==="mysong"){const f=l.filter(x=>String(x.songId||x.id||"").startsWith("99"));if(f.length)l=f;}
-  if(!l.length){w.innerHTML=`<p style="text-align:center;color:#9ca3af;padding:20px">Tidak ada hasil. Ketik kata kunci lain lalu tekan Cari.</p>`;return;}
+  if(!l.length){w.innerHTML=`<p style="text-align:center;color:#9ca3af;padding:20px">Tidak ada hasil (WS Session: ${S.sid||"kosong"}). Ketik kata kunci lalu tekan Cari.</p>`;return;}
   w.innerHTML=l.map(s=>{
     const id=s.songId||s.id||"",t=s.songName||s.annotation||"Song",sg=(s.singers&&s.singers[0]&&(s.singers[0].singerName||s.singers[0].annotation))||"KTV",st=String(t).replace(/'/g,"");
     return `<div class="item"><div class="meta"><h4><span class="badge">${id}</span>${t}</h4><p>${sg}</p></div><div style="display:flex;gap:5px"><button class="act topb" onclick="addSong('${id}','${st}',true)">Top</button><button class="act" onclick="addSong('${id}','${st}',false)">+Pilih</button></div></div>`;
@@ -274,20 +287,33 @@ function openDsp(){
 }
 function openYt(){
   mType="yt";document.getElementById("mTitle").textContent="YouTube Karaoke";
-  document.getElementById("mBody").innerHTML=`<div class="sbox"><input id="ytIn" placeholder="Cari judul YouTube..." onkeydown="if(event.key==='Enter')goYt()"><button class="pbtn" onclick="goYt()">Cari</button></div><div id="rWrap" class="list"></div>`;
+  document.getElementById("mBody").innerHTML=`<div class="sbox"><input id="ytIn" placeholder="Cari judul lagu YouTube..." onkeydown="if(event.key==='Enter')goYt()"><button class="pbtn" onclick="goYt()">Cari</button></div><div id="rWrap" class="list"><p style="text-align:center;color:#9ca3af;padding:20px">Ketik judul lagu lalu tekan Cari.</p></div>`;
   document.getElementById("modal").classList.add("open");
 }
-async function goYt(){
-  const q=document.getElementById("ytIn").value.trim(),w=document.getElementById("rWrap");if(!q)return;
-  w.innerHTML=`<p style="text-align:center;color:#9ca3af;padding:20px">Mencari...</p>`;
-  for(const u of [`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(q+" karaoke")}&filter=videos`,`https://pipedapi.adminforge.de/search?q=${encodeURIComponent(q+" karaoke")}&filter=videos`]){
-    try{const d=await (await fetch(u)).json();if(d&&d.items&&d.items.length){w.innerHTML=d.items.slice(0,15).map(v=>{const id=(v.url||"").split("v=")[1]||"",st=String(v.title||"").replace(/'/g,"");return `<div class="item"><div class="meta"><h4><span class="badge" style="background:#dc2626;color:#fff">YT</span>${v.title}</h4><p>${v.uploaderName||""}</p></div><button class="act" onclick="addSong('${id}','${st}',false)">+Putar</button></div>`;}).join("");return;}}catch(e){}
-  }
-  w.innerHTML=`<p style="text-align:center;color:#9ca3af;padding:20px">Gagal memuat YouTube.</p>`;
+function goYt(){
+  const q=document.getElementById("ytIn").value.trim(),w=document.getElementById("rWrap");
+  if(!q)return;
+  w.innerHTML=`<p style="text-align:center;color:#9ca3af;padding:20px">Mencari "${q}" di YouTube...</p>`;
+  setTimeout(()=>{
+    try{
+      if(window.NativeHttp&&window.NativeHttp.searchYoutube){
+        const raw=window.NativeHttp.searchYoutube(q);
+        const items=JSON.parse(raw);
+        if(Array.isArray(items)&&items.length){
+          w.innerHTML=items.map(v=>{
+            const st=String(v.title||"").replace(/'/g,"");
+            return `<div class="item"><div class="meta"><h4><span class="badge" style="background:#dc2626;color:#fff">${v.duration||"YT"}</span>${v.title}</h4><p>${v.author||"YouTube"} • ${v.id}</p></div><button class="act" onclick="addSong('${v.id}','${st}',false)">+Putar</button></div>`;
+          }).join("");
+          return;
+        }
+      }
+    }catch(e){}
+    w.innerHTML=`<p style="text-align:center;color:#9ca3af;padding:20px">Tidak ada hasil YouTube. Pastikan Wi-Fi terhubung ke internet.</p>`;
+  },50);
 }
 function openConn(){
   mType="conn";document.getElementById("mTitle").textContent="IP STB & Log API";
-  document.getElementById("mBody").innerHTML=`<div class="sbox"><input id="ipIn" value="${S.ip}"><button class="pbtn" onclick="S.ip=document.getElementById('ipIn').value.trim();localStorage.setItem('stb_ip',S.ip);connWs();syncStb(true)">Simpan</button></div><div style="display:flex;gap:7px"><button class="sbtn" style="flex:1" onclick="syncStb(true)">↻ Sync HTTP</button><button class="sbtn" style="flex:1" onclick="connWs()">🔌 Reconnect WS</button></div><div id="logBox" class="log">${S.logs.join("\n")}</div>`;
+  document.getElementById("mBody").innerHTML=`<div class="sbox"><input id="ipIn" value="${S.ip}"><button class="pbtn" onclick="S.ip=document.getElementById('ipIn').value.trim();localStorage.setItem('stb_ip',S.ip);S.sid='';connWs();syncStb(true)">Simpan</button></div><div style="display:flex;gap:7px"><button class="sbtn" style="flex:1" onclick="syncStb(true)">↻ Sync HTTP</button><button class="sbtn" style="flex:1" onclick="S.sid='';connWs()">🔌 Reconnect WS</button></div><div id="logBox" class="log">${S.logs.join("\n")}</div>`;
   document.getElementById("modal").classList.add("open");
 }
 function closeM(){mType="";document.getElementById("modal").classList.remove("open");}
